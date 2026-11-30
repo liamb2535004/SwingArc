@@ -1,10 +1,11 @@
-package swingarc.level;
+package swingarc.levelView;
 
 import com.google.gson.Gson;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -15,6 +16,7 @@ import swingarc.environment.*;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -30,6 +32,17 @@ public class LevelLoader extends BaseController {
     private static final double BALL_RADIUS = 12.0;
     private static final int TOTAL_HOLES = 9;
 
+    private static final double PAUSE_BTN_X = VIRTUAL_WIDTH - 135;
+    private static final double PAUSE_BTN_Y = 50;
+    private static final double PAUSE_BTN_SIZE = 65;
+
+    private static final double MENU_BTN_WIDTH = 340;
+    private static final double MENU_BTN_HEIGHT = 64;
+    private static final double MENU_BTN_X = (VIRTUAL_WIDTH - MENU_BTN_WIDTH) / 2.0;
+    private static final double HOW_TO_PLAY_BTN_Y = 500;
+    private static final double SETTINGS_BTN_Y = 584;
+    private static final double MAIN_MENU_BTN_Y = 668;
+
     private static int selectedHole = 1;
 
     @FXML
@@ -37,6 +50,8 @@ public class LevelLoader extends BaseController {
     private Canvas gameCanvas;
     private Level currentLevel;
     private Vector2D ballPos;
+    private List<Vector2D> trajectoryDots = Collections.emptyList();
+    private double powerRatio = 0.0;
     private int strokes = 0;
     private int totalScore = 0;
     private boolean isPaused = false;
@@ -73,6 +88,21 @@ public class LevelLoader extends BaseController {
         gameCanvas.widthProperty().addListener((obs, o, n) -> render());
         gameCanvas.heightProperty().addListener((obs, o, n) -> render());
 
+        gameCanvas.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+            if (isRectClicked(e.getX(), e.getY(), PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE)) {
+                isPaused = !isPaused;
+                render();
+            } else if (isPaused && masterController != null) {
+                if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, HOW_TO_PLAY_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                    masterController.loadScene("/scenes/how-to-play.fxml", "How to Play");
+                } else if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, SETTINGS_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                    masterController.loadScene("/scenes/options.fxml", "Options");
+                } else if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, MAIN_MENU_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                    masterController.loadScene("/scenes/main-menu.fxml", "Main menu");
+                }
+            }
+        });
+
         rootPane.getChildren().setAll(gameCanvas);
         startHole(selectedHole);
         Platform.runLater(this::render);
@@ -94,6 +124,8 @@ public class LevelLoader extends BaseController {
                 : new Vector2D(200.0, 770.0);
 
         strokes = 0;
+        powerRatio = 0.0;
+        trajectoryDots = Collections.emptyList();
         isPaused = false;
         render();
     }
@@ -118,6 +150,27 @@ public class LevelLoader extends BaseController {
         } catch (Exception e) {
             throw new RuntimeException("Error loading level " + holeNumber, e);
         }
+    }
+
+    /**
+     * Determines whether a mouse click in screen pixel coordinates falls within
+     * a rectangle defined in 1920x1080 virtual coordinates.
+     *
+     * @param mouseX the X coordinate of the mouse click in canvas pixels
+     * @param mouseY the Y coordinate of the mouse click in canvas pixels
+     * @param rx the left X coordinate of the target rectangle in virtual space
+     * @param ry the top Y coordinate of the target rectangle in virtual space
+     * @param rw the width of the target rectangle in virtual space
+     * @param rh the height of the target rectangle in virtual space
+     * @return {@code true} if the click is inside the rectangle; {@code false} otherwise
+     */
+    private boolean isRectClicked(double mouseX, double mouseY, double rx, double ry, double rw, double rh) {
+        double w = gameCanvas.getWidth();
+        double h = gameCanvas.getHeight();
+        if (w <= 0 || h <= 0) return false;
+        double vx = mouseX / (w / VIRTUAL_WIDTH);
+        double vy = mouseY / (h / VIRTUAL_HEIGHT);
+        return vx >= rx && vx <= rx + rw && vy >= ry && vy <= ry + rh;
     }
 
     /**
@@ -156,7 +209,69 @@ public class LevelLoader extends BaseController {
 
 // HUD
         drawTopHUD(gc);
+        drawPowerGauge(gc);
+
+        if (isPaused) {
+            drawPauseOverlay(gc);
+        }
+
         gc.restore();
+    }
+
+    /**
+     * Draws the dimmed backdrop, pause menu card, title, and action buttons
+     * when the game is paused.
+     *
+     * @param gc is the GraphicsContext to draw onto
+     */
+    private void drawPauseOverlay(GraphicsContext gc) {
+        gc.setFill(Color.rgb(15, 23, 42, 0.55));
+        gc.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+
+// Center pause card
+        double cardW = 460;
+        double cardH = 440;
+        double cardX = (VIRTUAL_WIDTH - cardW) / 2.0;
+        double cardY = 340;
+        gc.setFill(Color.web("#2E3744"));
+        gc.fillRoundRect(cardX, cardY, cardW, cardH, 20, 20);
+        gc.setStroke(Color.web("#4A5568"));
+        gc.setLineWidth(2.0);
+        gc.strokeRoundRect(cardX, cardY, cardW, cardH, 20, 20);
+
+// Header text
+        gc.setFill(Color.WHITE);
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setFont(Font.font("Outfit", FontWeight.BOLD, 46));
+        gc.fillText("PAUSED", VIRTUAL_WIDTH / 2.0, 415);
+        gc.setFont(Font.font("Outfit", FontWeight.NORMAL, 18));
+        gc.fillText("Click play in the top-right to resume", VIRTUAL_WIDTH / 2.0, 455);
+
+// Menu buttons
+        drawPauseMenuButton(gc, HOW_TO_PLAY_BTN_Y, "HOW TO PLAY");
+        drawPauseMenuButton(gc, SETTINGS_BTN_Y, "SETTINGS");
+        drawPauseMenuButton(gc, MAIN_MENU_BTN_Y, "RETURN TO MENU");
+
+        gc.setTextAlign(TextAlignment.LEFT);
+    }
+
+    /**
+     * Draws an individual centered button inside the pause menu card.
+     *
+     * @param gc the GraphicsContext to draw onto
+     * @param y the top Y coordinate of the button in virtual space
+     * @param label the text displayed inside the button
+     */
+    private void drawPauseMenuButton(GraphicsContext gc, double y, String label) {
+        gc.setFill(Color.web("#3B4656"));
+        gc.fillRoundRect(MENU_BTN_X, y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT, 12, 12);
+        gc.setStroke(Color.web("#5A687D"));
+        gc.setLineWidth(2.0);
+        gc.strokeRoundRect(MENU_BTN_X, y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT, 12, 12);
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Outfit", FontWeight.BOLD, 22));
+        gc.fillText(label, VIRTUAL_WIDTH / 2.0, y + 40);
     }
 
     /**
@@ -212,7 +327,7 @@ public class LevelLoader extends BaseController {
     /**
      * Renders the golf cup, flagpole, and red pennant flag at the target position.
      *
-     * @param gc the GraphicsContext to draw onto
+     * @param gc the {@link GraphicsContext} to draw onto
      * @param cup the world coordinates of the hole cup
      */
     private void drawCupAndFlag(GraphicsContext gc, Vector2D cup) {
@@ -232,7 +347,7 @@ public class LevelLoader extends BaseController {
     /**
      * Renders the golf ball at its current world coordinates.
      *
-     * @param gc the GraphicsContext to draw onto
+     * @param gc the {@link GraphicsContext} to draw onto
      */
     private void drawBall(GraphicsContext gc) {
         if (ballPos == null) return;
@@ -247,7 +362,7 @@ public class LevelLoader extends BaseController {
      * Renders the top HUD bar displaying hole number, par, strokes, wind,
      * total score, and the pause/play toggle button.
      *
-     * @param gc the GraphicsContext to draw onto
+     * @param gc the {@link GraphicsContext} to draw onto
      */
     private void drawTopHUD(GraphicsContext gc) {
         gc.setFill(Color.web("#2E3744"));
@@ -276,6 +391,42 @@ public class LevelLoader extends BaseController {
             gc.fillText(values[i], cx, 105);
         }
         gc.setTextAlign(TextAlignment.LEFT);
+
+        gc.setFill(Color.web("#3B4656"));
+        gc.fillRect(PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE);
+        gc.setFill(Color.WHITE);
+        if (isPaused) {
+            double cx = PAUSE_BTN_X + PAUSE_BTN_SIZE / 2.0, cy = PAUSE_BTN_Y + PAUSE_BTN_SIZE / 2.0;
+            gc.fillPolygon(new double[]{cx - 9, cx + 13, cx - 9}, new double[]{cy - 12, cy, cy + 12}, 3);
+        } else {
+            double sx = PAUSE_BTN_X + (PAUSE_BTN_SIZE / 2.0) - 9, sy = PAUSE_BTN_Y + (PAUSE_BTN_SIZE - 22) / 2.0;
+            gc.fillRect(sx, sy, 6, 22);
+            gc.fillRect(sx + 12, sy, 6, 22);
+        }
+    }
+
+    /**
+     * Renders the power gauge on the right side of the screen.
+     *
+     * @param gc the GraphicsContext to draw onto
+     */
+    private void drawPowerGauge(GraphicsContext gc) {
+        double barX = VIRTUAL_WIDTH - 125, barY = 550, barW = 56, barH = 340;
+        gc.setFill(Color.web("#1E2530"));
+        gc.fillRect(barX, barY, barW, barH);
+
+        double fillH = (barH - 16) * Math.max(0.0, Math.min(1.0, powerRatio));
+        gc.setFill(Color.web("#1BC45D"));
+        gc.fillRect(barX + 8, barY + barH - 8 - fillH, barW - 16, fillH);
+
+        gc.save();
+        gc.translate(barX + (barW / 2.0) + 5, barY + 48);
+        gc.rotate(-90);
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Outfit", FontWeight.BOLD, 14));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText("POWER", 0, 0);
+        gc.restore();
     }
 
     public Canvas getGameCanvas() { return gameCanvas; }
@@ -285,6 +436,10 @@ public class LevelLoader extends BaseController {
     public Vector2D getBallPos() { return ballPos; }
 
     public void setBallPos(Vector2D ballPos) { this.ballPos = ballPos; }
+
+    public void setTrajectoryDots(List<Vector2D> trajectoryDots) { this.trajectoryDots = trajectoryDots; }
+
+    public void setPowerRatio(double powerRatio) { this.powerRatio = Math.max(0.0, Math.min(1.0, powerRatio)); }
 
     public int getStrokes() { return strokes; }
     public void setStrokes(int strokes) { this.strokes = strokes; }

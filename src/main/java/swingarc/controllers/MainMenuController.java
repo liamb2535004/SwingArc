@@ -6,7 +6,7 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import swingarc.level.LevelLoader;
+import swingarc.levelView.LevelLoader;
 
 public class MainMenuController extends BaseController {
 

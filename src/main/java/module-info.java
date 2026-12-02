@@ -8,9 +8,9 @@ module yoonchan.swingarc {
     opens swingarc to javafx.fxml;
     opens swingarc.controllers to javafx.fxml;
     opens swingarc.environment to com.google.gson;
-    opens swingarc.level to com.google.gson, javafx.fxml;
+    opens swingarc.levelView to com.google.gson, javafx.fxml;
 
     exports swingarc;
     exports swingarc.controllers;
-    exports swingarc.level;
+    exports swingarc.levelView;
 }

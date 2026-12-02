@@ -327,7 +327,7 @@ public class LevelLoader extends BaseController {
     /**
      * Renders the golf cup, flagpole, and red pennant flag at the target position.
      *
-     * @param gc the {@link GraphicsContext} to draw onto
+     * @param gc the GraphicsContext to draw onto
      * @param cup the world coordinates of the hole cup
      */
     private void drawCupAndFlag(GraphicsContext gc, Vector2D cup) {
@@ -347,7 +347,7 @@ public class LevelLoader extends BaseController {
     /**
      * Renders the golf ball at its current world coordinates.
      *
-     * @param gc the {@link GraphicsContext} to draw onto
+     * @param gc the GraphicsContext to draw onto
      */
     private void drawBall(GraphicsContext gc) {
         if (ballPos == null) return;
@@ -362,7 +362,7 @@ public class LevelLoader extends BaseController {
      * Renders the top HUD bar displaying hole number, par, strokes, wind,
      * total score, and the pause/play toggle button.
      *
-     * @param gc the {@link GraphicsContext} to draw onto
+     * @param gc the GraphicsContext to draw onto
      */
     private void drawTopHUD(GraphicsContext gc) {
         gc.setFill(Color.web("#2E3744"));

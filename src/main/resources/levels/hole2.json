@@ -1,0 +1,19 @@
+{
+  "holeNumber": 2,
+  "par": 3,
+  "name": "Hills",
+  "courseWidth": 1920.0,
+  "wind": -3.0,
+  "teePosition": { "x": 180.0, "y": 820.0 },
+  "cupPosition": { "x": 1640.0, "y": 690.0 },
+  "terrain": [
+    { "start": { "x": 0.0, "y": 820.0 }, "end": { "x": 280.0, "y": 820.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 280.0, "y": 820.0 }, "end": { "x": 620.0, "y": 680.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 620.0, "y": 680.0 }, "end": { "x": 920.0, "y": 790.0 }, "type": "ROUGH" },
+    { "start": { "x": 920.0, "y": 790.0 }, "end": { "x": 1180.0, "y": 790.0 }, "type": "SAND" },
+    { "start": { "x": 1180.0, "y": 790.0 }, "end": { "x": 1440.0, "y": 690.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 1440.0, "y": 690.0 }, "end": { "x": 1760.0, "y": 690.0 }, "type": "GREEN" },
+    { "start": { "x": 1760.0, "y": 690.0 }, "end": { "x": 1920.0, "y": 730.0 }, "type": "ROUGH" }
+  ],
+  "obstacles": []
+}

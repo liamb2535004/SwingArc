@@ -1,0 +1,22 @@
+{
+  "holeNumber": 3,
+  "par": 4,
+  "name": "Twin Lakes",
+  "courseWidth": 2500.0,
+  "wind": 4.0,
+  "teePosition": { "x": 180.0, "y": 740.0 },
+  "cupPosition": { "x": 2220.0, "y": 750.0 },
+  "terrain": [
+    { "start": { "x": 0.0, "y": 740.0 }, "end": { "x": 340.0, "y": 740.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 340.0, "y": 740.0 }, "end": { "x": 460.0, "y": 840.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 460.0, "y": 840.0 }, "end": { "x": 860.0, "y": 840.0 }, "type": "WATER" },
+    { "start": { "x": 860.0, "y": 840.0 }, "end": { "x": 980.0, "y": 760.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 980.0, "y": 760.0 }, "end": { "x": 1340.0, "y": 760.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 1340.0, "y": 760.0 }, "end": { "x": 1460.0, "y": 850.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 1460.0, "y": 850.0 }, "end": { "x": 1880.0, "y": 850.0 }, "type": "WATER" },
+    { "start": { "x": 1880.0, "y": 850.0 }, "end": { "x": 2040.0, "y": 750.0 }, "type": "FAIRWAY" },
+    { "start": { "x": 2040.0, "y": 750.0 }, "end": { "x": 2340.0, "y": 750.0 }, "type": "GREEN" },
+    { "start": { "x": 2340.0, "y": 750.0 }, "end": { "x": 2500.0, "y": 720.0 }, "type": "SAND" }
+  ],
+  "obstacles": []
+}

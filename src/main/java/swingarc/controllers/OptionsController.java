@@ -4,8 +4,10 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.text.Text;
+import swingarc.levelView.LevelLoader;
 
 public class OptionsController extends BaseController {
 
@@ -33,7 +35,15 @@ public class OptionsController extends BaseController {
     }
 
     @FXML
+    private Button returnToGameButton;
+
+    @FXML
     public void initialize() {
+        if (returnToGameButton != null) {
+            boolean active = LevelLoader.hasActiveGame();
+            returnToGameButton.setVisible(active);
+            returnToGameButton.setManaged(active); // Removes empty layout gap when hidden
+        }
         StringBinding gravityBinding = (StringBinding) Bindings.format("%.1fx", gravitySlider.valueProperty());
         gravityText.textProperty().bind(gravityBinding);
 
@@ -42,5 +52,13 @@ public class OptionsController extends BaseController {
 
         StringBinding volumeBinding = (StringBinding) Bindings.format("%.0f", volumeSlider.valueProperty());
         volumeText.textProperty().bind(volumeBinding);
+    }
+
+    @FXML
+    public void returnToGame(ActionEvent event) {
+        if (masterController != null) {
+            LevelLoader.setSelectedHole(LevelLoader.getLastVisitedHole());
+            masterController.loadScene("/scenes/game.fxml", "Game");
+        }
     }
 }

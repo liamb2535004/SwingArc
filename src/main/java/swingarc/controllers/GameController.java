@@ -87,11 +87,13 @@ public class GameController {
         if (mouseWorld.getY() < 140) return; // Ignore clicks on top HUD bar
 
         isAiming = true;
+        updateAim(mouseWorld);
         view.render();
     }
 
     public void onMouseDragged(MouseEvent e) {
         if (!isAiming || ball.isMoving() || isTransitioning || view.isPaused()) return;
+        updateAim(screenToWorld(e.getX(), e.getY()));
         view.render();
     }
 
@@ -108,6 +110,30 @@ public class GameController {
         }
         pendingLaunchVelocity = null;
         view.render();
+    }
+
+    private void updateAim(Vector2D mouseWorld) {
+        double dx = ball.getPosition().getX() - mouseWorld.getX();
+        double dy = ball.getPosition().getY() - mouseWorld.getY();
+        double dragDist = Math.hypot(dx, dy);
+
+        if (dragDist < 5.0) {
+            pendingLaunchVelocity = null;
+            view.setPowerRatio(0.0);
+            view.setTrajectoryDots(List.of());
+            return;
+        }
+
+        double clampedDist = Math.min(dragDist, MAX_DRAG_DISTANCE);
+        double ratio = clampedDist / MAX_DRAG_DISTANCE;
+        double speed = ratio * MAX_LAUNCH_SPEED;
+
+        double nx = dx / dragDist;
+        double ny = dy / dragDist;
+        pendingLaunchVelocity = new Vector2D(nx * speed, ny * speed);
+
+        view.setPowerRatio(ratio);
+        view.setTrajectoryDots(predictTrajectory(pendingLaunchVelocity));
     }
 
     private List<Vector2D> predictTrajectory(Vector2D launchVel) {

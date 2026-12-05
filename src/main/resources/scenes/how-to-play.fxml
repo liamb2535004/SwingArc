@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+
+<VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" spacing="22.0" styleClass="generic-background" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="swingarc.controllers.HowToPlayController">
+    <children>
+        <VBox alignment="CENTER" prefWidth="1060.0" spacing="6.0" style="-fx-background-color: #123F22; -fx-border-width: 6px; -fx-border-color: #B88411; -fx-border-radius: 10; -fx-background-radius: 10;">
+            <children>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 52; -fx-fill: white;" text="HOW TO PLAY" textAlignment="CENTER" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-family: Outfit; -fx-font-size: 20; -fx-fill: #B88411; -fx-font-weight: bold;" text="Sink the ball in the fewest strokes across 9 holes" textAlignment="CENTER" />
+            </children>
+            <padding>
+                <Insets bottom="10.0" left="16.0" right="16.0" top="10.0" />
+            </padding>
+        </VBox>
+        <HBox alignment="CENTER" prefWidth="1060.0" spacing="24.0" VBox.vgrow="ALWAYS">
+            <children>
+                <VBox alignment="TOP_LEFT" prefWidth="518.0" spacing="18.0" style="-fx-background-color: #0B2C17; -fx-border-color: #174A29; -fx-border-width: 6px; -fx-border-radius: 10; -fx-background-radius: 10;">
+                    <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #B88411; -fx-font-size: 26; -fx-font-family: Outfit; -fx-font-weight: bold;" text="CONTROLS &amp; AIMING" />
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="1. Aim &amp; Power (Slingshot)" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Click and drag backward away from the ball. The dotted arc previews your launch path and the right bar shows shot power." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="2. Release to Swing" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Release the mouse button to launch in the opposite direction of your drag. Wait until the ball stops before taking your next stroke." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="3. Watch the Wind" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Check the WIND indicator in the top HUD—airborne shots curve left or right depending on wind speed and direction." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+                    </children>
+                    <padding>
+                        <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+                    </padding>
+                </VBox>
+                <VBox alignment="TOP_LEFT" prefWidth="518.0" spacing="14.0" style="-fx-background-color: #0B2C17; -fx-border-color: #174A29; -fx-border-width: 6px; -fx-border-radius: 10; -fx-background-radius: 10;">
+                    <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #B88411; -fx-font-size: 26; -fx-font-family: Outfit; -fx-font-weight: bold;" text="TERRAIN &amp; HAZARDS" />
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #66BB55; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="Fairway &amp; Green" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Clean bounce and smooth roll. Approach the flag at a controlled speed so the ball drops into the cup without bouncing out." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #38A169; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="Rough" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Heavier grass with higher friction that slows rolling shots quickly." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #E6CE7D; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="Sand Bunker" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Absorbs bounce and stops the ball almost on impact. Use higher loft to clear bunker lips." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <children>
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #3B8AD9; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 19;" text="Water &amp; Walls" />
+                                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: #D1D5DB; -fx-font-family: Outfit; -fx-font-size: 16;" text="Landing in water adds +1 penalty stroke and returns you to your previous lie. Solid walls deflect shots—use bank angles wisely." wrappingWidth="460.0" />
+                            </children>
+                        </VBox>
+                    </children>
+                    <padding>
+                        <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+                    </padding>
+                </VBox>
+            </children>
+        </HBox>
+        <HBox alignment="CENTER" spacing="30.0">
+            <children>
+                <Button fx:id="returnToGameButton" mnemonicParsing="false" onAction="#returnToGame" style="-fx-font-size: 22;" text="Return to game" />
+                <Button mnemonicParsing="false" onAction="#returnToMenu" style="-fx-font-size: 22;" text="Return to menu" />
+            </children>
+        </HBox>
+    </children>
+    <padding>
+        <Insets bottom="36.0" left="90.0" right="90.0" top="36.0" />
+    </padding>
+</VBox>

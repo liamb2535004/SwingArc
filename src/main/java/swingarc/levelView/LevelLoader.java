@@ -46,6 +46,8 @@ public class LevelLoader extends BaseController {
     private static final double MAIN_MENU_BTN_Y = 668;
 
     private static int selectedHole = 1;
+    private static int lastVisitedHole = 1;
+    private static boolean hasActiveGame = false;
 
     @FXML
     private AnchorPane rootPane;
@@ -76,7 +78,10 @@ public class LevelLoader extends BaseController {
      *
      * @param holeNumber the hole number (1 to 9)
      */
-    public static void setSelectedHole(int holeNumber) { selectedHole = Math.max(1, holeNumber); }
+    public static void setSelectedHole(int holeNumber) {
+        selectedHole = Math.max(1, holeNumber);
+        lastVisitedHole = selectedHole;
+    }
 
     /**
      * Initializes the game canvas, fixes dimensions to the root pane,
@@ -133,7 +138,10 @@ public class LevelLoader extends BaseController {
      * @param holeNumber the 1-based hole number to start
      */
     public void startHole(int holeNumber) {
+        totalScore = ScorecardData.getRelativeScore();
         selectedHole = Math.max(1, holeNumber);
+        lastVisitedHole = selectedHole;
+        hasActiveGame = true;
         currentLevel = loadLevel(selectedHole);
 
         Vector2D tee = currentLevel.getTeePosition();
@@ -469,4 +477,7 @@ public class LevelLoader extends BaseController {
     public int getTotalScore() { return totalScore; }
     public void setTotalScore(int totalScore) { this.totalScore = totalScore; }
     public boolean isPaused() { return isPaused; }
+    public static int getLastVisitedHole() { return lastVisitedHole; }
+    public static boolean hasActiveGame() { return hasActiveGame; }
+    public static void setHasActiveGame(boolean active) { hasActiveGame = active; }
 }

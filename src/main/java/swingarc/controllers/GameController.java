@@ -4,6 +4,7 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import swingarc.environment.Level;
 import swingarc.environment.Vector2D;
@@ -12,13 +13,17 @@ import swingarc.levelView.ScorecardData;
 import swingarc.physics.Ball;
 import swingarc.physics.PhysicsEngine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameController {
 
+    private static final double VIRTUAL_WIDTH = 1920.0;
     private static final double VIRTUAL_HEIGHT = 1080.0;
     private static final double FIXED_DT = 1.0 / 60.0;
 
+    private static final double MAX_DRAG_DISTANCE = 260.0;
+    private static final double MAX_LAUNCH_SPEED = 1350.0;
     private static final int TOTAL_HOLES = 9;
 
     private final LevelLoader view;
@@ -27,7 +32,9 @@ public class GameController {
     private final Timeline physicsTimeline;
 
     private Vector2D lastSafePosition;
+    private boolean isAiming = false;
     private boolean isTransitioning = false;
+    private Vector2D pendingLaunchVelocity = null;
 
     public GameController(LevelLoader view) {
         this.view = view;
@@ -63,12 +70,62 @@ public class GameController {
         ball.setPosition(startX, startY);
 
         lastSafePosition = new Vector2D(startX, startY);
+        isAiming = false;
         isTransitioning = false;
+        pendingLaunchVelocity = null;
 
         view.setBallPos(ball.getPosition());
         view.setPowerRatio(0.0);
         view.setTrajectoryDots(List.of());
         view.render();
+    }
+
+    public void onMousePressed(MouseEvent e) {
+        if (e.isConsumed() || ball.isMoving() || isTransitioning || view.isPaused()) return;
+
+        Vector2D mouseWorld = screenToWorld(e.getX(), e.getY());
+        if (mouseWorld.getY() < 140) return; // Ignore clicks on top HUD bar
+
+        isAiming = true;
+        view.render();
+    }
+
+    public void onMouseDragged(MouseEvent e) {
+        if (!isAiming || ball.isMoving() || isTransitioning || view.isPaused()) return;
+        view.render();
+    }
+
+    public void onMouseReleased(MouseEvent e) {
+        if (!isAiming) return;
+        isAiming = false;
+        view.setTrajectoryDots(List.of());
+        view.setPowerRatio(0.0);
+
+        if (pendingLaunchVelocity != null && pendingLaunchVelocity.magnitude() > 25.0) {
+            lastSafePosition = new Vector2D(ball.getPosition());
+            physicsEngine.launch(ball, pendingLaunchVelocity);
+            view.setStrokes(view.getStrokes() + 1);
+        }
+        pendingLaunchVelocity = null;
+        view.render();
+    }
+
+    private List<Vector2D> predictTrajectory(Vector2D launchVel) {
+        Level level = view.getCurrentLevel();
+        if (level == null) return List.of();
+
+        Ball ghost = new Ball(new Vector2D(ball.getPosition()), ball.getRadius());
+        ghost.launch(launchVel);
+
+        List<Vector2D> dots = new ArrayList<>();
+        for (int step = 0; step < 45; step++) {
+            physicsEngine.update(ghost, FIXED_DT, level);
+            if (step % 3 == 0) {
+                dots.add(new Vector2D(ghost.getPosition()));
+            }
+            if (ghost.isInWater() || !ghost.isMoving()) break;
+        }
+        return dots;
     }
 
     private void stepSimulation() {
@@ -129,5 +186,17 @@ public class GameController {
             }
         });
         holeDelay.play();
+    }
+
+    private Vector2D screenToWorld(double screenX, double screenY) {
+        double w = view.getGameCanvas().getWidth();
+        double h = view.getGameCanvas().getHeight();
+        if (w <= 0 || h <= 0) {
+            w = VIRTUAL_WIDTH;
+            h = VIRTUAL_HEIGHT;
+        }
+        double vx = screenX / (w / VIRTUAL_WIDTH);
+        double vy = screenY / (h / VIRTUAL_HEIGHT);
+        return new Vector2D(vx + view.computeCameraX(), vy);
     }
 }

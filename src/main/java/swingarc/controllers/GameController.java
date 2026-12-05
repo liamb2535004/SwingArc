@@ -12,6 +12,8 @@ import swingarc.levelView.ScorecardData;
 import swingarc.physics.Ball;
 import swingarc.physics.PhysicsEngine;
 
+import java.util.List;
+
 public class GameController {
 
     private static final double VIRTUAL_HEIGHT = 1080.0;
@@ -24,6 +26,7 @@ public class GameController {
     private final Ball ball;
     private final Timeline physicsTimeline;
 
+    private Vector2D lastSafePosition;
     private boolean isTransitioning = false;
 
     public GameController(LevelLoader view) {
@@ -35,6 +38,37 @@ public class GameController {
                 new KeyFrame(Duration.seconds(FIXED_DT), e -> stepSimulation())
         );
         this.physicsTimeline.setCycleCount(Animation.INDEFINITE);
+    }
+
+    public void start() {
+        syncBallToCurrentHole();
+        physicsTimeline.play();
+    }
+
+    public void stop() {
+        physicsTimeline.stop();
+    }
+
+    public void syncBallToCurrentHole() {
+        Level level = view.getCurrentLevel();
+        if (level == null) return;
+
+        Vector2D tee = level.getTeePosition();
+        double startX = (tee != null) ? tee.getX() : 200.0;
+        double startY = (tee != null) ? tee.getY() - ball.getRadius() : 770.0;
+
+        ball.stop();
+        ball.setInWater(false);
+        ball.setGrounded(true);
+        ball.setPosition(startX, startY);
+
+        lastSafePosition = new Vector2D(startX, startY);
+        isTransitioning = false;
+
+        view.setBallPos(ball.getPosition());
+        view.setPowerRatio(0.0);
+        view.setTrajectoryDots(List.of());
+        view.render();
     }
 
     private void stepSimulation() {
@@ -66,6 +100,7 @@ public class GameController {
         hazardDelay.setOnFinished(event -> {
             ball.setInWater(false);
             ball.setGrounded(true);
+            ball.setPosition(lastSafePosition.getX(), lastSafePosition.getY());
             view.setBallPos(ball.getPosition());
             view.setStrokes(view.getStrokes() + 1); // +1 penalty stroke
             isTransitioning = false;
@@ -87,7 +122,9 @@ public class GameController {
             int nextHole = level.getHoleNumber() + 1;
             if (nextHole <= TOTAL_HOLES) {
                 view.startHole(nextHole);
+                syncBallToCurrentHole();
             } else {
+                stop();
                 view.onCourseCompleted();
             }
         });

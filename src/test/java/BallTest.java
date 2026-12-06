@@ -1,5 +1,3 @@
-package physics;
-
 import org.junit.jupiter.api.Test;
 import swingarc.environment.Vector2D;
 import swingarc.physics.Ball;

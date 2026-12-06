@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("LevelLoader Unit Tests")
+@DisplayName("LevelLoaderTest")
 public class LevelLoaderTest {
 
     private LevelLoader loader;

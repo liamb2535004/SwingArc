@@ -1,57 +1,74 @@
 package swingarc.controllers;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.StringBinding;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.text.Text;
+import swingarc.SoundEffect;
 import swingarc.levelView.LevelLoader;
+import swingarc.physics.PhysicsEngine;
 
 public class OptionsController extends BaseController {
 
-    @FXML
-    private Slider gravitySlider;
+    @FXML private Slider volumeSlider;
+    @FXML private Text volumeText;
 
-    @FXML
-    private Text gravityText;
+    @FXML private Slider powerSlider;
+    @FXML private Text powerText;
 
-    @FXML
-    private Slider powerSlider;
+    @FXML private Slider gravitySlider;
+    @FXML private Text gravityText;
 
-    @FXML
-    private Text powerText;
-
-    @FXML
-    private Slider volumeSlider;
-
-    @FXML
-    private Text volumeText;
-
-    @FXML
-    void returnToMenu(ActionEvent event) {
-        masterController.loadScene("/scenes/main-menu.fxml", "Main menu");
-    }
-
-    @FXML
-    private Button returnToGameButton;
+    @FXML private Button returnToGameButton;
 
     @FXML
     public void initialize() {
         if (returnToGameButton != null) {
             boolean active = LevelLoader.hasActiveGame();
             returnToGameButton.setVisible(active);
-            returnToGameButton.setManaged(active); // Removes empty layout gap when hidden
+            returnToGameButton.setManaged(active);
         }
-        StringBinding gravityBinding = (StringBinding) Bindings.format("%.1fx", gravitySlider.valueProperty());
-        gravityText.textProperty().bind(gravityBinding);
 
-        StringBinding powerBinding = (StringBinding) Bindings.format("%.1fx", powerSlider.valueProperty());
-        powerText.textProperty().bind(powerBinding);
+        if (volumeSlider != null) {
+            double savedPercent = SoundEffect.getVolume() * 100.0;
+            volumeSlider.setValue(savedPercent);
+            if (volumeText != null) {
+                volumeText.setText(Math.round(savedPercent) + "%");
+            }
 
-        StringBinding volumeBinding = (StringBinding) Bindings.format("%.0f", volumeSlider.valueProperty());
-        volumeText.textProperty().bind(volumeBinding);
+            volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+                double percent = newVal.doubleValue();
+                SoundEffect.setVolume(percent / 100.0);
+                if (volumeText != null) {
+                    volumeText.setText(Math.round(percent) + "%");
+                }
+            });
+        }
+
+        if (powerSlider != null) {
+            if (powerText != null) {
+                powerText.setText(String.format("%.1fx", powerSlider.getValue()));
+            }
+            powerSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+                double mult = newVal.doubleValue();
+                if (powerText != null) {
+                    powerText.setText(String.format("%.1fx", mult));
+                }
+            });
+        }
+
+        if (gravitySlider != null) {
+            if (gravityText != null) {
+                gravityText.setText(String.format("%.1fx", gravitySlider.getValue()));
+            }
+            gravitySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+                double mult = newVal.doubleValue();
+                if (gravityText != null) {
+                    gravityText.setText(String.format("%.1fx", mult));
+                }
+            });
+        }
     }
 
     @FXML
@@ -59,6 +76,13 @@ public class OptionsController extends BaseController {
         if (masterController != null) {
             LevelLoader.setSelectedHole(LevelLoader.getLastVisitedHole());
             masterController.loadScene("/scenes/game.fxml", "Game");
+        }
+    }
+
+    @FXML
+    public void returnToMenu(ActionEvent event) {
+        if (masterController != null) {
+            masterController.loadScene("/scenes/main-menu.fxml", "Main menu");
         }
     }
 }

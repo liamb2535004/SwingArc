@@ -21,8 +21,14 @@ public class App extends Application {
         Font.loadFont(App.class.getResourceAsStream("/fonts/Outfit-Light.ttf"), 16);
         Font.loadFont(App.class.getResourceAsStream("/fonts/Outfit-Regular.ttf"), 16);
 
+        SoundEffect.startBackgroundMusic("/sounds/music.mp3");
+
         MasterController mc = new MasterController(stage);
         mc.loadScene("/scenes/main-menu.fxml", "Main menu");
     }
 
+    @Override
+    public void stop() {
+        SoundEffect.stopBackgroundMusic();
+    }
 }

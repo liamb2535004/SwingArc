@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import swingarc.SoundEffect;
 import swingarc.levelView.LevelLoader;
 
 public class MainMenuController extends BaseController {
@@ -38,6 +39,7 @@ public class MainMenuController extends BaseController {
 
     @FXML
     public void quit(ActionEvent event) {
+        SoundEffect.stopBackgroundMusic();
         Platform.exit();
     }
 }

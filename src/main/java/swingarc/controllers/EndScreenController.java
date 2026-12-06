@@ -5,8 +5,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
-import swingarc.levelView.LevelLoader;
-import swingarc.levelView.ScorecardData;
+import swingarc.level.LevelLoader;
+import swingarc.level.ScorecardData;
 
 public class EndScreenController extends BaseController {
 

@@ -13,6 +13,9 @@ public class PhysicsEngine {
     public static final double STOP_SPEED = 8.0;
     public static final double WIND_SCALE = 40.0;
 
+    private static double powerMultiplier = 1.0;
+    private static double gravityMultiplier = 1.0;
+
     private final CollisionDetector collisionDetector;
 
     public PhysicsEngine() {
@@ -23,6 +26,22 @@ public class PhysicsEngine {
         this.collisionDetector = collisionDetector != null
                 ? collisionDetector
                 : new CollisionDetector();
+    }
+
+    public static double getPowerMultiplier() {
+        return powerMultiplier;
+    }
+
+    public static void setPowerMultiplier(double multiplier) {
+        powerMultiplier = Math.max(0.1, multiplier);
+    }
+
+    public static double getGravityMultiplier() {
+        return gravityMultiplier;
+    }
+
+    public static void setGravityMultiplier(double multiplier) {
+        gravityMultiplier = Math.max(0.1, multiplier);
     }
 
     public CollisionDetector getCollisionDetector() {
@@ -71,7 +90,7 @@ public class PhysicsEngine {
         Vector2D velocity = ball.getVelocity();
 
         if (!ball.isGrounded()) {
-            velocity.setY(velocity.getY() + GRAVITY * dt);
+            velocity.setY(velocity.getY() + (GRAVITY * gravityMultiplier) * dt);
             velocity.setX(velocity.getX() + wind * WIND_SCALE * dt);
         } else {
             applyFriction(ball, dt);
@@ -102,6 +121,6 @@ public class PhysicsEngine {
         if (ball == null || launchVelocity == null) {
             return;
         }
-        ball.launch(launchVelocity);
+        ball.launch(launchVelocity.multiply(powerMultiplier));
     }
 }

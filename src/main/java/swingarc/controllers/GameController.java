@@ -8,8 +8,8 @@ import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import swingarc.environment.Level;
 import swingarc.environment.Vector2D;
-import swingarc.levelView.LevelLoader;
-import swingarc.levelView.ScorecardData;
+import swingarc.level.LevelLoader;
+import swingarc.level.ScorecardData;
 import swingarc.physics.Ball;
 import swingarc.physics.PhysicsEngine;
 

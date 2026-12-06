@@ -6,7 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.text.Text;
 import swingarc.SoundEffect;
-import swingarc.levelView.LevelLoader;
+import swingarc.level.LevelLoader;
 import swingarc.physics.PhysicsEngine;
 
 public class OptionsController extends BaseController {
@@ -47,11 +47,14 @@ public class OptionsController extends BaseController {
         }
 
         if (powerSlider != null) {
+            double savedPower = PhysicsEngine.getPowerMultiplier();
+            powerSlider.setValue(savedPower);
             if (powerText != null) {
-                powerText.setText(String.format("%.1fx", powerSlider.getValue()));
+                powerText.setText(String.format("%.1fx", savedPower));
             }
             powerSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
                 double mult = newVal.doubleValue();
+                PhysicsEngine.setPowerMultiplier(mult);
                 if (powerText != null) {
                     powerText.setText(String.format("%.1fx", mult));
                 }
@@ -59,11 +62,14 @@ public class OptionsController extends BaseController {
         }
 
         if (gravitySlider != null) {
+            double savedGravity = PhysicsEngine.getGravityMultiplier();
+            gravitySlider.setValue(savedGravity);
             if (gravityText != null) {
-                gravityText.setText(String.format("%.1fx", gravitySlider.getValue()));
+                gravityText.setText(String.format("%.1fx", savedGravity));
             }
             gravitySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
                 double mult = newVal.doubleValue();
+                PhysicsEngine.setGravityMultiplier(mult);
                 if (gravityText != null) {
                     gravityText.setText(String.format("%.1fx", mult));
                 }

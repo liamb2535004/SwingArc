@@ -3,7 +3,7 @@ package swingarc.controllers;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import swingarc.levelView.LevelLoader;
+import swingarc.level.LevelLoader;
 
 public class HowToPlayController extends BaseController {
     @FXML private Button returnToGameButton;

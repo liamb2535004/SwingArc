@@ -6,7 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
-import swingarc.levelView.LevelLoader;
+import swingarc.level.LevelLoader;
 
 public class LevelSelectController extends BaseController {
 

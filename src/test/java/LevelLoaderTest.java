@@ -2,9 +2,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import swingarc.environment.Level;
-import swingarc.levelView.ScorecardData;
+import swingarc.level.ScorecardData;
 import swingarc.environment.Vector2D;
-import swingarc.levelView.LevelLoader;
+import swingarc.level.LevelLoader;
 
 import java.util.List;
 

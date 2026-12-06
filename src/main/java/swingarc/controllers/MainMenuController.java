@@ -5,7 +5,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import swingarc.SoundEffect;
-import swingarc.levelView.LevelLoader;
+import swingarc.level.LevelLoader;
 
 public class MainMenuController extends BaseController {
 

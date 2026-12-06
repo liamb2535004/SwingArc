@@ -1,4 +1,4 @@
-package swingarc.levelView;
+package swingarc.level;
 
 public final class ScorecardData {
     public static final int TOTAL_HOLES = 9;

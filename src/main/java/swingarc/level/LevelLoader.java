@@ -6,6 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+import lombok.Getter;
+import lombok.Setter;
 import swingarc.controllers.BaseController;
 import swingarc.controllers.GameController;
 import swingarc.environment.Level;
@@ -28,34 +30,40 @@ public class LevelLoader extends BaseController {
 
     private static final Gson GSON = new Gson();
 
+    @Getter
     private static int selectedHole = 1;
+    @Getter
     private static int lastVisitedHole = 1;
+    @Setter
     private static boolean hasActiveGame = false;
 
     @FXML
     private AnchorPane rootPane;
+    @Getter
     private Canvas gameCanvas;
     private LevelView levelView;
     private GameController gameController;
+    @Getter
     private Level currentLevel;
+    @Setter
+    @Getter
     private Vector2D ballPos;
+    @Setter
     private List<Vector2D> trajectoryDots = Collections.emptyList();
     private double powerRatio = 0.0;
+    @Setter
+    @Getter
     private int strokes = 0;
+    @Setter
+    @Getter
     private int totalScore = 0;
+    @Getter
     private boolean isPaused = false;
 
     /**
      * Default no-argument constructor required by javafx.fxml.FXMLLoader.
      */
     public LevelLoader() {
-    }
-
-    /**
-     * @return the 1-based hole number selected for loading
-     */
-    public static int getSelectedHole() {
-        return selectedHole;
     }
 
     /**
@@ -92,16 +100,8 @@ public class LevelLoader extends BaseController {
         }
     }
 
-    public static int getLastVisitedHole() {
-        return lastVisitedHole;
-    }
-
     public static boolean hasActiveGame() {
         return hasActiveGame;
-    }
-
-    public static void setHasActiveGame(boolean active) {
-        hasActiveGame = active;
     }
 
     /**
@@ -244,47 +244,13 @@ public class LevelLoader extends BaseController {
         }
     }
 
-    public Canvas getGameCanvas() {
-        return gameCanvas;
-    }
-
-    public Level getCurrentLevel() {
-        return currentLevel;
-    }
-
-    public Vector2D getBallPos() {
-        return ballPos;
-    }
-
-    public void setBallPos(Vector2D ballPos) {
-        this.ballPos = ballPos;
-    }
-
-    public void setTrajectoryDots(List<Vector2D> trajectoryDots) {
-        this.trajectoryDots = trajectoryDots;
-    }
-
+    /**
+     * Sets the power ratio of the swing.
+     *
+     * @param powerRatio The power ratio to be set.
+     */
     public void setPowerRatio(double powerRatio) {
         this.powerRatio = Math.max(0.0, Math.min(1.0, powerRatio));
     }
 
-    public int getStrokes() {
-        return strokes;
-    }
-
-    public void setStrokes(int strokes) {
-        this.strokes = strokes;
-    }
-
-    public int getTotalScore() {
-        return totalScore;
-    }
-
-    public void setTotalScore(int totalScore) {
-        this.totalScore = totalScore;
-    }
-
-    public boolean isPaused() {
-        return isPaused;
-    }
 }

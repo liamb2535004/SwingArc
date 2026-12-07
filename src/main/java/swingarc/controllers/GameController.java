@@ -6,6 +6,7 @@ import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
+import swingarc.PlayerDataManager;
 import swingarc.environment.Level;
 import swingarc.environment.Vector2D;
 import swingarc.level.LevelLoader;
@@ -262,19 +263,21 @@ public class GameController {
         ball.stop();
         isTransitioning = true;
 
-        int holeDiff = view.getStrokes() - level.getPar();
-        view.setTotalScore(view.getTotalScore() + holeDiff);
+        int score = view.getStrokes() - level.getPar();
+        PlayerDataManager.getInstance().saveHoleScore(view.getCurrentLevel().getHoleNumber(), score);
+        view.setTotalScore(view.getTotalScore() + score);
+
         ScorecardData.recordHole(level.getHoleNumber(), level.getPar(), view.getStrokes());
 
         PauseTransition holeDelay = new PauseTransition(Duration.millis(650));
         holeDelay.setOnFinished(event -> {
             int nextHole = level.getHoleNumber() + 1;
             if (nextHole <= TOTAL_HOLES) {
-                view.startHole(nextHole);
+                view.switchToScorecard();
                 syncBallToCurrentHole();
             } else {
                 stop();
-                view.onCourseCompleted();
+                view.switchToScorecard();
             }
         });
         holeDelay.play();

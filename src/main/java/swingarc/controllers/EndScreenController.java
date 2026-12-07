@@ -5,20 +5,27 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
+import swingarc.PlayerDataManager;
 import swingarc.level.LevelLoader;
 import swingarc.level.ScorecardData;
+
+import java.util.List;
 
 /**
  * Controller for the post-hole and end-of-course scorecard screen.
  * Displays hole/course completion status, relative par summary, and per-hole
- * par and stroke totals, and handles advancing or returning to the main menu.
+ * par, stroke, and best-score totals, and handles advancing or returning to the main menu.
  */
 public class EndScreenController extends BaseController {
 
-    @FXML private Text titleText;
-    @FXML private Text summaryText;
-    @FXML private GridPane scorecardGrid;
-    @FXML private Button nextHoleButton;
+    @FXML
+    private Text titleText;
+    @FXML
+    private Text summaryText;
+    @FXML
+    private GridPane scorecardGrid;
+    @FXML
+    private Button nextHoleButton;
 
     /**
      * Populates the completion banner, relative-to-par summary, button label,
@@ -31,6 +38,16 @@ public class EndScreenController extends BaseController {
         int holePar = ScorecardData.getPar(completedHole);
         int diff = holeStrokes - holePar;
 
+        // Ensure the completed hole's score is persisted if it's a new best
+        if (holeStrokes > 0) {
+            PlayerDataManager.getInstance().saveHoleScore(completedHole, holeStrokes);
+        }
+
+        List<Integer> bestScores = PlayerDataManager.getInstance().getScores();
+        int savedBest = (completedHole >= 1 && completedHole <= bestScores.size())
+                ? bestScores.get(completedHole - 1)
+                : holeStrokes;
+
         // Show course-level completion once the final hole is finished
         if (titleText != null) {
             titleText.setText(completedHole >= ScorecardData.TOTAL_HOLES
@@ -38,11 +55,14 @@ public class EndScreenController extends BaseController {
                     : "HOLE " + completedHole + " COMPLETE!");
         }
 
-        // Format score relative to par with clear phrasing for even, under, and over par
+        // Format score relative to par and indicate personal best status
         if (summaryText != null) {
             String relText = (diff == 0) ? "even par"
                     : (diff < 0 ? Math.abs(diff) + " under par" : diff + " over par");
-            summaryText.setText(holeStrokes + " strokes | " + relText);
+            String bestTag = (holeStrokes > 0 && holeStrokes <= savedBest)
+                    ? " | NEW BEST!"
+                    : (savedBest > 0 ? " | Best: " + savedBest : "");
+            summaryText.setText(holeStrokes + " strokes (" + relText + ")" + bestTag);
         }
 
         // Switch CTA label after the final hole so players can restart cleanly
@@ -51,16 +71,22 @@ public class EndScreenController extends BaseController {
         }
 
         if (scorecardGrid != null) {
-            // Populate columns 1..TOTAL_HOLES with par (row 1) and strokes (row 2)
+            int totalBest = 0;
+
+            // Populate columns 1..TOTAL_HOLES with par (row 1), current strokes (row 2), and bests (row 3)
             for (int hole = 1; hole <= ScorecardData.TOTAL_HOLES; hole++) {
                 int p = ScorecardData.getPar(hole);
                 int s = ScorecardData.getStrokes(hole);
+                int b = (hole <= bestScores.size()) ? bestScores.get(hole - 1) : 0;
+                totalBest += b;
 
                 Text parCell = createCellText(p > 0 ? String.valueOf(p) : "-", "white");
                 Text scoreCell = createCellText(s > 0 ? String.valueOf(s) : "-", "gold");
+                Text bestCell = createCellText(b > 0 ? String.valueOf(b) : "-", "lightgreen");
 
                 scorecardGrid.add(parCell, hole, 1);
                 scorecardGrid.add(scoreCell, hole, 2);
+                scorecardGrid.add(bestCell, hole, 3);
             }
 
             // Append course totals in column 10
@@ -68,6 +94,7 @@ public class EndScreenController extends BaseController {
             int totalStrokes = ScorecardData.getTotalStrokes();
             scorecardGrid.add(createCellText(String.valueOf(totalPar), "white"), 10, 1);
             scorecardGrid.add(createCellText(String.valueOf(totalStrokes), "gold"), 10, 2);
+            scorecardGrid.add(createCellText(totalBest > 0 ? String.valueOf(totalBest) : "-", "lightgreen"), 10, 3);
         }
     }
 
@@ -85,7 +112,7 @@ public class EndScreenController extends BaseController {
     }
 
     /**
-     * Advances to the next hole or resets the scorecard to hole 1 after the final hole,
+     * Advances to the next hole or resets the session scorecard to hole 1 after the final hole,
      * then loads the gameplay scene.
      *
      * @param event the action event triggered by the advance/play-again button
@@ -96,7 +123,7 @@ public class EndScreenController extends BaseController {
         if (nextHole <= ScorecardData.TOTAL_HOLES) {
             LevelLoader.setSelectedHole(nextHole);
         } else {
-            // Reset accumulated hole records before starting a new full-course run
+            // Reset current-round scorecard only (all-time bests remain safe in PlayerDataManager)
             ScorecardData.reset();
             LevelLoader.setSelectedHole(1);
         }
@@ -104,7 +131,7 @@ public class EndScreenController extends BaseController {
     }
 
     /**
-     * Resets scorecard data and navigates back to the main menu scene.
+     * Resets session scorecard data and navigates back to the main menu scene.
      *
      * @param event the action event triggered by the return-to-menu button
      */

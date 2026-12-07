@@ -16,6 +16,10 @@ import swingarc.physics.PhysicsEngine;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller managing the fixed-timestep gameplay loop, slingshot aiming input,
+ * trajectory preview calculation, water hazard recovery, and hole completion flow.
+ */
 public class GameController {
 
     private static final double VIRTUAL_WIDTH = 1920.0;
@@ -36,6 +40,12 @@ public class GameController {
     private boolean isTransitioning = false;
     private Vector2D pendingLaunchVelocity = null;
 
+    /**
+     * Constructs a {@code GameController} bound to the given {@link LevelLoader}
+     * and initializes a 60 FPS fixed-timestep simulation {@link Timeline}.
+     *
+     * @param view the level controller/view coordinating hole state and rendering
+     */
     public GameController(LevelLoader view) {
         this.view = view;
         this.physicsEngine = new PhysicsEngine();
@@ -47,15 +57,25 @@ public class GameController {
         this.physicsTimeline.setCycleCount(Animation.INDEFINITE);
     }
 
+    /**
+     * Synchronizes the ball to the current hole's tee and starts the physics loop.
+     */
     public void start() {
         syncBallToCurrentHole();
         physicsTimeline.play();
     }
 
+    /**
+     * Stops the physics simulation loop.
+     */
     public void stop() {
         physicsTimeline.stop();
     }
 
+    /**
+     * Resets ball motion, hazard flags, aiming state, and position to the active
+     * hole's tee coordinates, then refreshes the view.
+     */
     public void syncBallToCurrentHole() {
         Level level = view.getCurrentLevel();
         if (level == null) return;
@@ -80,29 +100,48 @@ public class GameController {
         view.render();
     }
 
+    /**
+     * Begins slingshot aiming when the player presses the mouse outside the top HUD bar
+     * while the ball is stationary and gameplay is active.
+     *
+     * @param e the mouse-pressed event in canvas coordinates
+     */
     public void onMousePressed(MouseEvent e) {
         if (e.isConsumed() || ball.isMoving() || isTransitioning || view.isPaused()) return;
 
         Vector2D mouseWorld = screenToWorld(e.getX(), e.getY());
-        if (mouseWorld.getY() < 140) return; // Ignore clicks on top HUD bar
+        // Ignore clicks overlapping the top status bar region
+        if (mouseWorld.getY() < 140) return;
 
         isAiming = true;
         updateAim(mouseWorld);
         view.render();
     }
 
+    /**
+     * Updates power ratio and predicted trajectory dots while dragging the slingshot.
+     *
+     * @param e the mouse-dragged event in canvas coordinates
+     */
     public void onMouseDragged(MouseEvent e) {
         if (!isAiming || ball.isMoving() || isTransitioning || view.isPaused()) return;
         updateAim(screenToWorld(e.getX(), e.getY()));
         view.render();
     }
 
+    /**
+     * Launches the ball and increments the stroke count if the pull exceeds the
+     * minimum launch threshold, then clears aiming visuals.
+     *
+     * @param e the mouse-released event in canvas coordinates
+     */
     public void onMouseReleased(MouseEvent e) {
         if (!isAiming) return;
         isAiming = false;
         view.setTrajectoryDots(List.of());
         view.setPowerRatio(0.0);
 
+        // Require a minimum drag speed so accidental micro-clicks do not register a stroke
         if (pendingLaunchVelocity != null && pendingLaunchVelocity.magnitude() > 25.0) {
             lastSafePosition = new Vector2D(ball.getPosition());
             physicsEngine.launch(ball, pendingLaunchVelocity);
@@ -112,6 +151,12 @@ public class GameController {
         view.render();
     }
 
+    /**
+     * Computes slingshot pull vector (inverted toward the target direction), clamped
+     * power ratio, launch velocity, and trajectory preview dots.
+     *
+     * @param mouseWorld the pointer position converted into virtual world coordinates
+     */
     private void updateAim(Vector2D mouseWorld) {
         double dx = ball.getPosition().getX() - mouseWorld.getX();
         double dy = ball.getPosition().getY() - mouseWorld.getY();
@@ -136,12 +181,18 @@ public class GameController {
         view.setTrajectoryDots(predictTrajectory(pendingLaunchVelocity));
     }
 
+    /**
+     * Simulates a temporary ghost ball forward to generate trajectory preview points.
+     *
+     * @param launchVel the initial launch velocity vector before physics multipliers
+     * @return a sampled list of predicted world positions along the path
+     */
     private List<Vector2D> predictTrajectory(Vector2D launchVel) {
         Level level = view.getCurrentLevel();
         if (level == null) return List.of();
 
         Ball ghost = new Ball(new Vector2D(ball.getPosition()), ball.getRadius());
-        ghost.launch(launchVel);
+        physicsEngine.launch(ghost, launchVel);
 
         List<Vector2D> dots = new ArrayList<>();
         for (int step = 0; step < 45; step++) {
@@ -154,6 +205,10 @@ public class GameController {
         return dots;
     }
 
+    /**
+     * Advances the active ball physics by {@code FIXED_DT} and checks for water
+     * hazards, out-of-bounds falls, and cup completion.
+     */
     private void stepSimulation() {
         if (view.isPaused() || isTransitioning || !ball.isMoving()) return;
 
@@ -169,12 +224,17 @@ public class GameController {
             return;
         }
 
+        // Cap capture speed so fast shots roll past or bounce rather than teleporting in
         if (physicsEngine.getCollisionDetector().isInCup(ball, level.getCupPosition(), 20.0)
                 && ball.getVelocity().magnitude() < 420.0) {
             handleHoleCompleted(level);
         }
     }
 
+    /**
+     * Pauses active play briefly on a water hazard, then restores the ball to its last
+     * safe position with a one-stroke penalty.
+     */
     private void handleWaterHazard() {
         ball.stop();
         isTransitioning = true;
@@ -185,13 +245,19 @@ public class GameController {
             ball.setGrounded(true);
             ball.setPosition(lastSafePosition.getX(), lastSafePosition.getY());
             view.setBallPos(ball.getPosition());
-            view.setStrokes(view.getStrokes() + 1); // +1 penalty stroke
+            view.setStrokes(view.getStrokes() + 1);
             isTransitioning = false;
             view.render();
         });
         hazardDelay.play();
     }
 
+    /**
+     * Records hole results on the scorecard and transitions to the next hole or
+     * end-of-course screen after a short delay.
+     *
+     * @param level the level model for the hole that was just completed
+     */
     private void handleHoleCompleted(Level level) {
         ball.stop();
         isTransitioning = true;
@@ -214,9 +280,18 @@ public class GameController {
         holeDelay.play();
     }
 
+    /**
+     * Converts canvas screen coordinates into virtual 1920x1080 world coordinates,
+     * accounting for viewport scaling and horizontal camera scroll.
+     *
+     * @param screenX the X coordinate in canvas pixel space
+     * @param screenY the Y coordinate in canvas pixel space
+     * @return the corresponding position in virtual world space
+     */
     private Vector2D screenToWorld(double screenX, double screenY) {
         double w = view.getGameCanvas().getWidth();
         double h = view.getGameCanvas().getHeight();
+        // Fall back to virtual dimensions before layout bounds are measured
         if (w <= 0 || h <= 0) {
             w = VIRTUAL_WIDTH;
             h = VIRTUAL_HEIGHT;

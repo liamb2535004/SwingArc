@@ -20,8 +20,9 @@ import java.util.List;
 import static swingarc.level.LevelView.*;
 
 /**
- * Controller for levels: loads JSON data, manages hole state and input events,
- * and delegates rendering to LevelView.
+ * Controller for active golf holes: loads hole JSON resources via Gson,
+ * maintains hole gameplay and pause state, routes canvas input events, and
+ * delegates rendering to LevelView.
  */
 public class LevelLoader extends BaseController {
 
@@ -44,19 +45,38 @@ public class LevelLoader extends BaseController {
     private int totalScore = 0;
     private boolean isPaused = false;
 
+    /**
+     * Default no-argument constructor required by javafx.fxml.FXMLLoader.
+     */
     public LevelLoader() {}
 
-    public static int getSelectedHole() { return selectedHole; }
+    /**
+     * @return the 1-based hole number selected for loading
+     */
+    public static int getSelectedHole() {
+        return selectedHole;
+    }
 
+    /**
+     * Updates the selected hole number (clamped to at least 1) and records
+     * it as the last visited hole.
+     *
+     * @param holeNumber target 1-based hole number
+     */
     public static void setSelectedHole(int holeNumber) {
         selectedHole = Math.max(1, holeNumber);
         lastVisitedHole = selectedHole;
     }
 
+    /**
+     * Initializes the responsive game Canvas, LevelView,
+     * GameController, mouse/pause event handlers, and initial hole state.
+     */
     @FXML
     private void initialize() {
         if (rootPane == null) return;
 
+        // Create canvas first so size bindings and input listeners attach to a valid target
         gameCanvas = new Canvas(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
         levelView = new LevelView(gameCanvas);
 
@@ -70,6 +90,7 @@ public class LevelLoader extends BaseController {
         gameCanvas.setOnMouseDragged(gameController::onMouseDragged);
         gameCanvas.setOnMouseReleased(gameController::onMouseReleased);
 
+        // Handle top-right pause toggle and pause-menu scene transitions
         gameCanvas.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
             if (isRectClicked(e.getX(), e.getY(), PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE)) {
                 isPaused = !isPaused;
@@ -90,11 +111,18 @@ public class LevelLoader extends BaseController {
 
         rootPane.getChildren().setAll(gameCanvas);
 
+        // Load hole state before starting the physics loop, then schedule an initial paint
         startHole(selectedHole);
         gameController.start();
         Platform.runLater(this::render);
     }
 
+    /**
+     * Loads the specified hole, places the ball on the tee, resets per-hole
+     * counters, synchronizes GameController, and triggers a render.
+     *
+     * @param holeNumber 1-based hole number to start
+     */
     public void startHole(int holeNumber) {
         totalScore = ScorecardData.getRelativeScore();
         selectedHole = Math.max(1, holeNumber);
@@ -118,6 +146,14 @@ public class LevelLoader extends BaseController {
         render();
     }
 
+    /**
+     * Deserializes a hole JSON definition from /levels/hole<n>.json.
+     *
+     * @param holeNumber 1-based hole number corresponding to the JSON resource
+     * @return parsed Level instance
+     * @throws IllegalArgumentException if the resource file is missing
+     * @throws RuntimeException         if the JSON is empty or malformed
+     */
     public static Level loadLevel(int holeNumber) {
         String path = "/levels/hole" + holeNumber + ".json";
         InputStream stream = LevelLoader.class.getResourceAsStream(path);
@@ -133,6 +169,12 @@ public class LevelLoader extends BaseController {
         }
     }
 
+    /**
+     * Computes horizontal camera scroll so the ball sits near 25% of the virtual
+     * width, clamped within the course boundaries.
+     *
+     * @return horizontal camera offset in virtual coordinates
+     */
     public double computeCameraX() {
         if (ballPos == null || currentLevel == null) return 0.0;
         double rawX = ballPos.getX() - (VIRTUAL_WIDTH * 0.25);
@@ -140,6 +182,18 @@ public class LevelLoader extends BaseController {
         return Math.max(0.0, Math.min(rawX, maxScroll));
     }
 
+    /**
+     * Maps a screen-space mouse coordinate into virtual 1920x1080 space and checks
+     * whether it falls inside a target rectangle.
+     *
+     * @param mouseX click X in canvas pixels
+     * @param mouseY click Y in canvas pixels
+     * @param rx     rectangle left X in virtual space
+     * @param ry     rectangle top Y in virtual space
+     * @param rw     rectangle width in virtual space
+     * @param rh     rectangle height in virtual space
+     * @return true if the click lies within the rectangle
+     */
     private boolean isRectClicked(double mouseX, double mouseY, double rx, double ry, double rw, double rh) {
         double w = gameCanvas.getWidth();
         double h = gameCanvas.getHeight();
@@ -149,6 +203,9 @@ public class LevelLoader extends BaseController {
         return vx >= rx && vx <= rx + rw && vy >= ry && vy <= ry + rh;
     }
 
+    /**
+     * Delegates frame rendering to LevelView using the current hole state.
+     */
     public void render() {
         if (levelView == null) return;
         levelView.render(
@@ -163,6 +220,9 @@ public class LevelLoader extends BaseController {
         );
     }
 
+    /**
+     * Navigates to the end-of-course scorecard scene after completing all holes.
+     */
     public void onCourseCompleted() {
         if (masterController != null) {
             masterController.loadScene("/scenes/end-screen.fxml", "Scorecard");
@@ -170,17 +230,30 @@ public class LevelLoader extends BaseController {
     }
 
     public Canvas getGameCanvas() { return gameCanvas; }
+
     public Level getCurrentLevel() { return currentLevel; }
+
     public Vector2D getBallPos() { return ballPos; }
+
     public void setBallPos(Vector2D ballPos) { this.ballPos = ballPos; }
+
     public void setTrajectoryDots(List<Vector2D> trajectoryDots) { this.trajectoryDots = trajectoryDots; }
+
     public void setPowerRatio(double powerRatio) { this.powerRatio = Math.max(0.0, Math.min(1.0, powerRatio)); }
+
     public int getStrokes() { return strokes; }
+
     public void setStrokes(int strokes) { this.strokes = strokes; }
+
     public int getTotalScore() { return totalScore; }
+
     public void setTotalScore(int totalScore) { this.totalScore = totalScore; }
+
     public boolean isPaused() { return isPaused; }
+
     public static int getLastVisitedHole() { return lastVisitedHole; }
+
     public static boolean hasActiveGame() { return hasActiveGame; }
+
     public static void setHasActiveGame(boolean active) { hasActiveGame = active; }
 }

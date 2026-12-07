@@ -3,7 +3,6 @@ package swingarc;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
-
 import java.net.URL;
 
 public class SoundEffect {
@@ -25,7 +24,7 @@ public class SoundEffect {
     }
 
     /**
-     * Plays the instance's audio from the start at the current master volume.
+     * Plays the audio from the start at the current master volume.
      */
     public void play() {
         if (mediaPlayer != null) {

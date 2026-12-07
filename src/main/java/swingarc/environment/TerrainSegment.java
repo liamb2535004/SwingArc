@@ -1,7 +1,6 @@
 package swingarc.environment;
 
 /**
- *
  * @author Liam
  */
 

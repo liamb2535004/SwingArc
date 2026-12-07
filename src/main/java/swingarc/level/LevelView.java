@@ -14,6 +14,11 @@ import swingarc.environment.Vector2D;
 
 import java.util.List;
 
+/**
+ * View component responsible for rendering the golf course, terrain, hazards,
+ * cup and flag, trajectory arc, ball, HUD, power gauge, and pause overlay
+ * onto a JavaFX Canvas using a virtual 1920x1080 coordinate space.
+ */
 public class LevelView {
 
     public static final double VIRTUAL_WIDTH = 1920.0;
@@ -34,14 +39,35 @@ public class LevelView {
 
     private final Canvas canvas;
 
+    /**
+     * Constructs a LevelView bound to the target Canvas.
+     *
+     * @param canvas the JavaFX canvas on which frames are drawn
+     */
     public LevelView(Canvas canvas) {
         this.canvas = canvas;
     }
 
+    /**
+     * @return the underlying Canvas
+     */
     public Canvas getCanvas() {
         return canvas;
     }
 
+    /**
+     * Renders a full frame scaled from virtual 1920x1080 coordinates to the
+     * current canvas dimensions.
+     *
+     * @param currentLevel   active hole level data
+     * @param ballPos        current ball position in world space
+     * @param trajectoryDots sampled aiming arc points in world space
+     * @param powerRatio     normalized shot power in {@code [0.0, 1.0]}
+     * @param strokes        current stroke count on the hole
+     * @param totalScore     cumulative score relative to par
+     * @param isPaused       whether the pause menu overlay should be drawn
+     * @param cameraX        horizontal camera scroll offset in world space
+     */
     public void render(Level currentLevel,
                        Vector2D ballPos,
                        List<Vector2D> trajectoryDots,
@@ -54,6 +80,7 @@ public class LevelView {
 
         double w = canvas.getWidth();
         double h = canvas.getHeight();
+        // Resolve scene dimensions early if bound canvas dimensions are not yet measured
         if (w <= 0 || h <= 0) {
             if (canvas.getScene() == null || canvas.getScene().getWidth() <= 0) return;
             w = canvas.getScene().getWidth();
@@ -68,11 +95,11 @@ public class LevelView {
         gc.save();
         gc.scale(w / VIRTUAL_WIDTH, h / VIRTUAL_HEIGHT);
 
-        // Sky
+        // Sky backdrop
         gc.setFill(Color.web("#DFF0FF"));
         gc.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
 
-        // World (translated by camera offset)
+        // entities shifted by horizontal camera offset
         gc.save();
         gc.translate(-cameraX, 0);
         drawTerrain(gc, currentLevel.getTerrain());
@@ -82,7 +109,7 @@ public class LevelView {
         drawBall(gc, ballPos);
         gc.restore();
 
-        // HUD
+        // Fixed screen-space HUD and power meter
         drawTopHUD(gc, currentLevel, strokes, totalScore, isPaused);
         drawPowerGauge(gc, powerRatio);
 
@@ -93,6 +120,11 @@ public class LevelView {
         gc.restore();
     }
 
+    /**
+     * Draws the translucent backdrop, pause card, and navigation buttons.
+     *
+     * @param gc graphics context in virtual coordinate space
+     */
     private void drawPauseOverlay(GraphicsContext gc) {
         gc.setFill(Color.rgb(15, 23, 42, 0.55));
         gc.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
@@ -122,6 +154,13 @@ public class LevelView {
         gc.setTextAlign(TextAlignment.LEFT);
     }
 
+    /**
+     * Draws a single labeled button inside the pause menu card.
+     *
+     * @param gc    graphics context in virtual coordinate space
+     * @param y     top Y coordinate of the button
+     * @param label centered button label text
+     */
     private void drawPauseMenuButton(GraphicsContext gc, double y, String label) {
         gc.setFill(Color.web("#3B4656"));
         gc.fillRoundRect(MENU_BTN_X, y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT, 12, 12);
@@ -134,9 +173,17 @@ public class LevelView {
         gc.fillText(label, VIRTUAL_WIDTH / 2.0, y + 40);
     }
 
+    /**
+     * Fills the terrain polygon down to the bottom of the virtual viewport and
+     * renders surface styling/labels for fairway, rough, sand, and water segments.
+     *
+     * @param gc       graphics context in world space
+     * @param segments ordered terrain segments for the hole
+     */
     private void drawTerrain(GraphicsContext gc, List<TerrainSegment> segments) {
         if (segments == null || segments.isEmpty()) return;
 
+        // Close polygon through the bottom corners of the virtual viewport
         int n = segments.size() + 3;
         double[] xs = new double[n];
         double[] ys = new double[n];
@@ -177,6 +224,12 @@ public class LevelView {
         gc.setTextAlign(TextAlignment.LEFT);
     }
 
+    /**
+     * Draws polygon obstacles on the course.
+     *
+     * @param gc        graphics context in world space
+     * @param obstacles obstacles to render
+     */
     private void drawObstacles(GraphicsContext gc, List<Obstacle> obstacles) {
         if (obstacles == null) return;
         gc.setFill(Color.web("#4A5568"));
@@ -189,6 +242,12 @@ public class LevelView {
         }
     }
 
+    /**
+     * Draws the hole cup, flagpole, and flag pennant at cup.
+     *
+     * @param gc  graphics context in world space
+     * @param cup cup position in world space
+     */
     private void drawCupAndFlag(GraphicsContext gc, Vector2D cup) {
         if (cup == null) return;
         gc.setFill(Color.web("#144210"));
@@ -203,6 +262,12 @@ public class LevelView {
         );
     }
 
+    /**
+     * Draws the dashed aiming arc and accent dots along predicted trajectory points.
+     *
+     * @param gc             graphics context in world space
+     * @param trajectoryDots predicted path coordinates
+     */
     private void drawTrajectoryArc(GraphicsContext gc, List<Vector2D> trajectoryDots) {
         if (trajectoryDots == null || trajectoryDots.size() < 2) return;
         gc.setStroke(Color.web("#4A5568"));
@@ -214,11 +279,18 @@ public class LevelView {
         }
         gc.setLineDashes(0);
         gc.setFill(Color.web("#4A5568"));
+        // Place larger markers on every second sampled node for visual cadence
         for (int i = 1; i < trajectoryDots.size(); i += 2) {
             gc.fillOval(trajectoryDots.get(i).getX() - 4, trajectoryDots.get(i).getY() - 4, 8, 8);
         }
     }
 
+    /**
+     * Draws the golf ball at ballPos.
+     *
+     * @param gc      graphics context in world space
+     * @param ballPos ball center coordinates in world space
+     */
     private void drawBall(GraphicsContext gc, Vector2D ballPos) {
         if (ballPos == null) return;
         gc.setFill(Color.WHITE);
@@ -228,6 +300,16 @@ public class LevelView {
         gc.strokeOval(ballPos.getX() - BALL_RADIUS, ballPos.getY() - BALL_RADIUS, BALL_RADIUS * 2, BALL_RADIUS * 2);
     }
 
+    /**
+     * Draws the top status bar displaying hole number, par, strokes, wind,
+     * cumulative score, and the pause/resume control button.
+     *
+     * @param gc           graphics context in virtual space
+     * @param currentLevel active hole level data
+     * @param strokes      current stroke count
+     * @param totalScore   cumulative score relative to par
+     * @param isPaused     whether the pause state icon (play triangle) should be shown
+     */
     private void drawTopHUD(GraphicsContext gc, Level currentLevel, int strokes, int totalScore, boolean isPaused) {
         gc.setFill(Color.web("#2E3744"));
         gc.fillRect(45, 35, VIRTUAL_WIDTH - 90, 95);
@@ -269,6 +351,12 @@ public class LevelView {
         }
     }
 
+    /**
+     * Draws the vertical shot power gauge clamped to [0.0, 1.0].
+     *
+     * @param gc         graphics context in virtual space
+     * @param powerRatio fill ratio for the power bar
+     */
     private void drawPowerGauge(GraphicsContext gc, double powerRatio) {
         double barX = VIRTUAL_WIDTH - 125, barY = 550, barW = 56, barH = 340;
         gc.setFill(Color.web("#1E2530"));

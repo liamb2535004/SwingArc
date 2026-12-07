@@ -9,21 +9,38 @@ import swingarc.SoundEffect;
 import swingarc.level.LevelLoader;
 import swingarc.physics.PhysicsEngine;
 
+/**
+ * Controller for the Options/Settings scene.
+ * Synchronizes UI sliders and readouts with audio volume and physics engine multipliers,
+ * and handles navigation back to an active game or the main menu.
+ */
 public class OptionsController extends BaseController {
 
-    @FXML private Slider volumeSlider;
-    @FXML private Text volumeText;
-
-    @FXML private Slider powerSlider;
-    @FXML private Text powerText;
-
-    @FXML private Slider gravitySlider;
-    @FXML private Text gravityText;
-
-    @FXML private Button returnToGameButton;
+    @FXML
+    private Slider volumeSlider;
+    @FXML
+    private Text volumeText;
 
     @FXML
+    private Slider powerSlider;
+    @FXML
+    private Text powerText;
+
+    @FXML
+    private Slider gravitySlider;
+    @FXML
+    private Text gravityText;
+
+    @FXML
+    private Button returnToGameButton;
+
+    /**
+     * Initializes slider positions, text readouts, and value listeners from
+     * current sound and physics settings.
+     */
+    @FXML
     public void initialize() {
+        // Only display "Return to Game" when an in-progress round exists
         if (returnToGameButton != null) {
             boolean active = LevelLoader.hasActiveGame();
             returnToGameButton.setVisible(active);
@@ -77,6 +94,11 @@ public class OptionsController extends BaseController {
         }
     }
 
+    /**
+     * Restores the last visited hole and returns to the active gameplay scene.
+     *
+     * @param event the action event triggered by the return-to-game button
+     */
     @FXML
     public void returnToGame(ActionEvent event) {
         if (masterController != null) {
@@ -85,6 +107,11 @@ public class OptionsController extends BaseController {
         }
     }
 
+    /**
+     * Navigates back to the main menu scene.
+     *
+     * @param event the action event triggered by the return-to-menu button
+     */
     @FXML
     public void returnToMenu(ActionEvent event) {
         if (masterController != null) {

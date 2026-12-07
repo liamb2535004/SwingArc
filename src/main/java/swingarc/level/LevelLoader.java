@@ -160,7 +160,9 @@ public class LevelLoader extends BaseController {
      * @param holeNumber 1-based hole number to start
      */
     public void startHole(int holeNumber) {
-        totalScore = ScorecardData.getRelativeScore();
+        // Current-run score relative to par (negative = under par, 0 = even, positive = over par)
+        totalScore = ScorecardData.getTotalScore();
+
         selectedHole = Math.max(1, holeNumber);
         lastVisitedHole = selectedHole;
         hasActiveGame = true;

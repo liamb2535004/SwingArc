@@ -41,6 +41,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 20;" text="HOLE" />
@@ -56,6 +57,7 @@
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 20;" text="8" GridPane.columnIndex="8" />
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 20;" text="9" GridPane.columnIndex="9" />
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: white; -fx-font-family: Outfit; -fx-font-weight: bold; -fx-font-size: 20;" text="TOTAL" GridPane.columnIndex="10" />
+                  <Text layoutX="34.0" layoutY="94.0" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: lightgreen; -fx-font-family: Outfit; -fx-font-size: 20;" text="BEST" GridPane.rowIndex="3" />
                     </children>
                 </GridPane>
             </children>

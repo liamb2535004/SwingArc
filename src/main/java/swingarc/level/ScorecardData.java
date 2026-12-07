@@ -1,7 +1,11 @@
 package swingarc.level;
 
+import swingarc.PlayerDataManager;
+
+import java.util.List;
+
 /**
- * In-memory scorecard store tracking par and stroke counts across all nine holes
+ * Scorecard store tracking par and stroke counts across all nine holes
  * and computing course totals and score relative to par.
  */
 public final class ScorecardData {
@@ -9,20 +13,33 @@ public final class ScorecardData {
     private static final int[] pars = new int[TOTAL_HOLES];
     private static final int[] strokes = new int[TOTAL_HOLES];
 
-    private ScorecardData() {}
+    private ScorecardData() {
+    }
 
     /**
-     * Clears recorded par and stroke values for all holes.
+     * Populates the strokes array from PlayerDataManager's saved scores.
+     */
+    public static void loadFromSave() {
+        List<Integer> savedScores = PlayerDataManager.getInstance().getScores();
+        int count = Math.min(savedScores.size(), TOTAL_HOLES);
+        for (int i = 0; i < count; i++) {
+            strokes[i] = savedScores.get(i);
+        }
+    }
+
+    /**
+     * Clears recorded par and stroke values for all holes in memory and in saves.csv.
      */
     public static void reset() {
         for (int i = 0; i < TOTAL_HOLES; i++) {
             pars[i] = 0;
             strokes[i] = 0;
+            PlayerDataManager.getInstance().saveHoleScore(i + 1, 0);
         }
     }
 
     /**
-     * Records the par and stroke count for a 1-based hole number.
+     * Records the par and stroke count for a 1-based hole number and saves to CSV.
      * Out-of-range hole numbers are ignored.
      *
      * @param holeNumber  1-based hole index ({@code 1} to {@link #TOTAL_HOLES})
@@ -33,6 +50,7 @@ public final class ScorecardData {
         if (holeNumber >= 1 && holeNumber <= TOTAL_HOLES) {
             pars[holeNumber - 1] = par;
             strokes[holeNumber - 1] = holeStrokes;
+            PlayerDataManager.getInstance().saveHoleScore(holeNumber, holeStrokes);
         }
     }
 
@@ -77,7 +95,7 @@ public final class ScorecardData {
     /**
      * @return total strokes minus total par (negative means under par)
      */
-    public static int getRelativeScore() {
+    public static int getTotalScore() {
         return getTotalStrokes() - getTotalPar();
     }
 }

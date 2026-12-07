@@ -20,7 +20,7 @@ The codebase is organized into modular packages to separate game state, renderin
 1. **Install Prerequisites:** Ensure you have **JDK 17+** and **JavaFX** configured (or use your Maven/Gradle build configuration if present).
 2. **Clone the Repository:**
    ```bash
-   git clone <repository-url>
+   git clone <https://github.com/liamb2535004/SwingArc>
    cd SwingArc
    ```
 3. **Open & Build in Your IDE:** Open the project in your preferred Java IDE (such as IntelliJ IDEA, VS Code, or Eclipse) and ensure JavaFX modules (`javafx.controls`, `javafx.fxml`, `javafx.graphics`, etc.) and Gson are on the module/classpath as defined in `module-info.java`.

@@ -132,8 +132,7 @@ public class CollisionDetector {
 
             String type = obstacle.getType() == null ? "" : obstacle.getType().trim().toUpperCase();
 
-            if (!circleOverlapsAabb(position.getX(), position.getY(), r,
-                    obstacle.getX(), obstacle.getY(), obstacle.getWidth(), obstacle.getHeight())) {
+            if (!obstacle.intersectsCircle(position.getX(), position.getY(), r)) {
                 continue;
             }
 
@@ -162,14 +161,46 @@ public class CollisionDetector {
      * @param wall the solid obstacle acting as a wall
      */
     void resolveWall(Ball ball, Obstacle wall) {
+        if (ball == null || wall == null) {
+            return;
+        }
+
+        double left;
+        double right;
+        double top;
+        double bottom;
+
+        List<Vector2D> verts = wall.getVertices();
+        if (wall.getWidth() > 0.0 && wall.getHeight() > 0.0) {
+            left = wall.getX();
+            right = wall.getX() + wall.getWidth();
+            top = wall.getY();
+            bottom = wall.getY() + wall.getHeight();
+        } else if (verts != null && !verts.isEmpty()) {
+            // Derive bounding box when obstacle was loaded from polygon vertices alone
+            left = Double.POSITIVE_INFINITY;
+            right = Double.NEGATIVE_INFINITY;
+            top = Double.POSITIVE_INFINITY;
+            bottom = Double.NEGATIVE_INFINITY;
+            for (Vector2D v : verts) {
+                if (v == null) {
+                    continue;
+                }
+                if (v.getX() < left) left = v.getX();
+                if (v.getX() > right) right = v.getX();
+                if (v.getY() < top) top = v.getY();
+                if (v.getY() > bottom) bottom = v.getY();
+            }
+            if (left > right || top > bottom) {
+                return;
+            }
+        } else {
+            return;
+        }
+
         Vector2D position = ball.getPosition();
         Vector2D velocity = ball.getVelocity();
         double r = ball.getRadius();
-
-        double left = wall.getX();
-        double right = wall.getX() + wall.getWidth();
-        double top = wall.getY();
-        double bottom = wall.getY() + wall.getHeight();
 
         double closestX = clamp(position.getX(), left, right);
         double closestY = clamp(position.getY(), top, bottom);
@@ -177,7 +208,8 @@ public class CollisionDetector {
         double dy = position.getY() - closestY;
         double distSq = dx * dx + dy * dy;
 
-        // Ball center is inside the rectangle: push out along the shallowest face
+        double bounce = wall.getBounce() > 0.0 ? wall.getBounce() : TerrainType.WALL.getBounce();
+
         if (distSq == 0.0) {
             double penLeft = position.getX() - left;
             double penRight = right - position.getX();
@@ -185,7 +217,6 @@ public class CollisionDetector {
             double penBottom = bottom - position.getY();
             double minPen = Math.min(Math.min(penLeft, penRight), Math.min(penTop, penBottom));
 
-            double bounce = wall.getBounce() > 0 ? wall.getBounce() : TerrainType.WALL.getBounce();
             if (minPen == penLeft) {
                 position.setX(left - r);
                 velocity.setX(-Math.abs(velocity.getX()) * bounce);
@@ -215,7 +246,6 @@ public class CollisionDetector {
         position.setY(position.getY() + ny * penetration);
 
         Vector2D normal = new Vector2D(nx, ny);
-        double bounce = wall.getBounce() > 0 ? wall.getBounce() : TerrainType.WALL.getBounce();
         reflect(velocity, normal, bounce);
         ball.setGrounded(false);
     }

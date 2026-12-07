@@ -33,6 +33,6 @@ The codebase is organized into modular packages to separate game state, renderin
 
 SwingArc was built collaboratively by **Liam**, **Yoonchan**, and **Kian**, coordinating tasks through Trello and managing code changes with Git branches and peer reviews:
 
-* **Liam:** Worked on MVC and package refactoring (`swingarc.level`, `LevelLoader`, `LevelView`, `ScorecardData`), physics and collision logic (`PhysicsEngine`, `CollisionDetector`, `Ball`, `Obstacle`, `Vector2D`, `Level`), runtime power and gravity multiplier integration, JavaDoc and inline code comments, and project documentation.
+* **Liam:** Worked on MVC and package refactoring (`swingarc.level`, `LevelLoader`, `LevelView`, `ScorecardData`), JavaDoc and inline code comments, and project documentation.
 * **Yoonchan:** Contributed to core gameplay and JavaFX UI/scene controllers, level design and resource configuration, testing, and task tracking on Trello/Git.
-* **Kian:** Contributed to gameplay and UI features, testing, peer code reviews before merges, and Git/Trello workflow coordination.
+* **Kian:** physics and collision logic (`PhysicsEngine`, `CollisionDetector`, `Ball`, `Obstacle`, `Vector2D`, `Level`), contributed to gameplay and UI features, testing, peer code reviews before merges, and Git/Trello workflow coordination.

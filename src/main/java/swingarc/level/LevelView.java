@@ -6,11 +6,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
-import swingarc.environment.Level;
-import swingarc.environment.Obstacle;
-import swingarc.environment.TerrainSegment;
-import swingarc.environment.TerrainType;
-import swingarc.environment.Vector2D;
+import swingarc.environment.*;
 
 import java.util.List;
 
@@ -229,7 +225,7 @@ public class LevelView {
      */
     private void drawObstacles(GraphicsContext gc, List<Obstacle> obstacles) {
         if (obstacles == null) return;
-        gc.setFill(Color.web("#4A5568"));
+        gc.setFill(Color.web("#D62F2F"));
         for (Obstacle obs : obstacles) {
             List<Vector2D> verts = obs.getVertices();
             if (verts == null || verts.isEmpty()) continue;

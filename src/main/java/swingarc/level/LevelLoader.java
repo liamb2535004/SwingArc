@@ -6,6 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+import lombok.Getter;
+import lombok.Setter;
 import swingarc.controllers.BaseController;
 import swingarc.controllers.GameController;
 import swingarc.environment.Level;
@@ -28,33 +30,40 @@ public class LevelLoader extends BaseController {
 
     private static final Gson GSON = new Gson();
 
+    @Getter
     private static int selectedHole = 1;
+    @Getter
     private static int lastVisitedHole = 1;
+    @Setter
     private static boolean hasActiveGame = false;
 
     @FXML
     private AnchorPane rootPane;
+    @Getter
     private Canvas gameCanvas;
     private LevelView levelView;
     private GameController gameController;
+    @Getter
     private Level currentLevel;
+    @Setter
+    @Getter
     private Vector2D ballPos;
+    @Setter
     private List<Vector2D> trajectoryDots = Collections.emptyList();
     private double powerRatio = 0.0;
+    @Setter
+    @Getter
     private int strokes = 0;
+    @Setter
+    @Getter
     private int totalScore = 0;
+    @Getter
     private boolean isPaused = false;
 
     /**
      * Default no-argument constructor required by javafx.fxml.FXMLLoader.
      */
-    public LevelLoader() {}
-
-    /**
-     * @return the 1-based hole number selected for loading
-     */
-    public static int getSelectedHole() {
-        return selectedHole;
+    public LevelLoader() {
     }
 
     /**
@@ -66,6 +75,33 @@ public class LevelLoader extends BaseController {
     public static void setSelectedHole(int holeNumber) {
         selectedHole = Math.max(1, holeNumber);
         lastVisitedHole = selectedHole;
+    }
+
+    /**
+     * Deserializes a hole JSON definition from /levels/hole<n>.json.
+     *
+     * @param holeNumber 1-based hole number corresponding to the JSON resource
+     * @return parsed Level instance
+     * @throws IllegalArgumentException if the resource file is missing
+     * @throws RuntimeException         if the JSON is empty or malformed
+     */
+    public static Level loadLevel(int holeNumber) {
+        String path = "/levels/hole" + holeNumber + ".json";
+        InputStream stream = LevelLoader.class.getResourceAsStream(path);
+        if (stream == null) {
+            throw new IllegalArgumentException("Could not find level resource: " + path);
+        }
+        try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            Level level = GSON.fromJson(reader, Level.class);
+            if (level == null) throw new IllegalStateException("Empty level JSON: " + path);
+            return level;
+        } catch (Exception e) {
+            throw new RuntimeException("Error loading level " + holeNumber, e);
+        }
+    }
+
+    public static boolean hasActiveGame() {
+        return hasActiveGame;
     }
 
     /**
@@ -126,7 +162,9 @@ public class LevelLoader extends BaseController {
      * @param holeNumber 1-based hole number to start
      */
     public void startHole(int holeNumber) {
-        totalScore = ScorecardData.getRelativeScore();
+        // Current-run score relative to par (negative = under par, 0 = even, positive = over par)
+        totalScore = ScorecardData.getTotalScore();
+
         selectedHole = Math.max(1, holeNumber);
         lastVisitedHole = selectedHole;
         hasActiveGame = true;
@@ -146,29 +184,6 @@ public class LevelLoader extends BaseController {
             gameController.syncBallToCurrentHole();
         }
         render();
-    }
-
-    /**
-     * Deserializes a hole JSON definition from /levels/hole<n>.json.
-     *
-     * @param holeNumber 1-based hole number corresponding to the JSON resource
-     * @return parsed Level instance
-     * @throws IllegalArgumentException if the resource file is missing
-     * @throws RuntimeException         if the JSON is empty or malformed
-     */
-    public static Level loadLevel(int holeNumber) {
-        String path = "/levels/hole" + holeNumber + ".json";
-        InputStream stream = LevelLoader.class.getResourceAsStream(path);
-        if (stream == null) {
-            throw new IllegalArgumentException("Could not find level resource: " + path);
-        }
-        try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            Level level = GSON.fromJson(reader, Level.class);
-            if (level == null) throw new IllegalStateException("Empty level JSON: " + path);
-            return level;
-        } catch (Exception e) {
-            throw new RuntimeException("Error loading level " + holeNumber, e);
-        }
     }
 
     /**
@@ -225,37 +240,19 @@ public class LevelLoader extends BaseController {
     /**
      * Navigates to the end-of-course scorecard scene after completing all holes.
      */
-    public void onCourseCompleted() {
+    public void switchToScorecard() {
         if (masterController != null) {
             masterController.loadScene("/scenes/end-screen.fxml", "Scorecard");
         }
     }
 
-    public Canvas getGameCanvas() { return gameCanvas; }
+    /**
+     * Sets the power ratio of the swing.
+     *
+     * @param powerRatio The power ratio to be set.
+     */
+    public void setPowerRatio(double powerRatio) {
+        this.powerRatio = Math.max(0.0, Math.min(1.0, powerRatio));
+    }
 
-    public Level getCurrentLevel() { return currentLevel; }
-
-    public Vector2D getBallPos() { return ballPos; }
-
-    public void setBallPos(Vector2D ballPos) { this.ballPos = ballPos; }
-
-    public void setTrajectoryDots(List<Vector2D> trajectoryDots) { this.trajectoryDots = trajectoryDots; }
-
-    public void setPowerRatio(double powerRatio) { this.powerRatio = Math.max(0.0, Math.min(1.0, powerRatio)); }
-
-    public int getStrokes() { return strokes; }
-
-    public void setStrokes(int strokes) { this.strokes = strokes; }
-
-    public int getTotalScore() { return totalScore; }
-
-    public void setTotalScore(int totalScore) { this.totalScore = totalScore; }
-
-    public boolean isPaused() { return isPaused; }
-
-    public static int getLastVisitedHole() { return lastVisitedHole; }
-
-    public static boolean hasActiveGame() { return hasActiveGame; }
-
-    public static void setHasActiveGame(boolean active) { hasActiveGame = active; }
 }

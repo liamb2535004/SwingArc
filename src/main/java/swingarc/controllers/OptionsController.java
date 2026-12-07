@@ -31,22 +31,12 @@ public class OptionsController extends BaseController {
     @FXML
     private Text gravityText;
 
-    @FXML
-    private Button returnToGameButton;
-
     /**
      * Initializes slider positions, text readouts, and value listeners from
      * current sound and physics settings.
      */
     @FXML
     public void initialize() {
-        // Only display "Return to Game" when an in-progress round exists
-        if (returnToGameButton != null) {
-            boolean active = LevelLoader.hasActiveGame();
-            returnToGameButton.setVisible(active);
-            returnToGameButton.setManaged(active);
-        }
-
         if (volumeSlider != null) {
             double savedPercent = SoundEffect.getVolume() * 100.0;
             volumeSlider.setValue(savedPercent);
@@ -91,19 +81,6 @@ public class OptionsController extends BaseController {
                     gravityText.setText(String.format("%.1fx", mult));
                 }
             });
-        }
-    }
-
-    /**
-     * Restores the last visited hole and returns to the active gameplay scene.
-     *
-     * @param event the action event triggered by the return-to-game button
-     */
-    @FXML
-    public void returnToGame(ActionEvent event) {
-        if (masterController != null) {
-            LevelLoader.setSelectedHole(LevelLoader.getLastVisitedHole());
-            masterController.loadScene("/scenes/game.fxml", "Game");
         }
     }
 

@@ -33,9 +33,9 @@ public class LevelView {
     public static final double MENU_BTN_WIDTH = 340;
     public static final double MENU_BTN_HEIGHT = 64;
     public static final double MENU_BTN_X = (VIRTUAL_WIDTH - MENU_BTN_WIDTH) / 2.0;
-    public static final double HOW_TO_PLAY_BTN_Y = 500;
-    public static final double SETTINGS_BTN_Y = 584;
-    public static final double MAIN_MENU_BTN_Y = 668;
+    public static final double HOW_TO_PLAY_BTN_Y = 468;
+    public static final double RESUME_BTN_Y = 552;
+    public static final double MAIN_MENU_BTN_Y = 636;
 
     private final Canvas canvas;
 
@@ -130,9 +130,9 @@ public class LevelView {
         gc.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
 
         double cardW = 460;
-        double cardH = 440;
+        double cardH = 380;
         double cardX = (VIRTUAL_WIDTH - cardW) / 2.0;
-        double cardY = 340;
+        double cardY = 360;
         gc.setFill(Color.web("#2E3744"));
         gc.fillRoundRect(cardX, cardY, cardW, cardH, 20, 20);
         gc.setStroke(Color.web("#4A5568"));
@@ -142,13 +142,10 @@ public class LevelView {
         gc.setFill(Color.WHITE);
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setFont(Font.font("Outfit", FontWeight.BOLD, 46));
-        gc.fillText("PAUSED", VIRTUAL_WIDTH / 2.0, 415);
-        gc.setFill(Color.web("#9AA5B4"));
-        gc.setFont(Font.font("Outfit", FontWeight.NORMAL, 18));
-        gc.fillText("Click play in the top-right to resume", VIRTUAL_WIDTH / 2.0, 455);
+        gc.fillText("PAUSED", VIRTUAL_WIDTH / 2.0, 425);
 
+        drawPauseMenuButton(gc, RESUME_BTN_Y, "RESUME");
         drawPauseMenuButton(gc, HOW_TO_PLAY_BTN_Y, "HOW TO PLAY");
-        drawPauseMenuButton(gc, SETTINGS_BTN_Y, "SETTINGS");
         drawPauseMenuButton(gc, MAIN_MENU_BTN_Y, "RETURN TO MENU");
 
         gc.setTextAlign(TextAlignment.LEFT);
@@ -341,14 +338,10 @@ public class LevelView {
         gc.setFill(Color.web("#3B4656"));
         gc.fillRect(PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE);
         gc.setFill(Color.WHITE);
-        if (isPaused) {
-            double cx = PAUSE_BTN_X + PAUSE_BTN_SIZE / 2.0, cy = PAUSE_BTN_Y + PAUSE_BTN_SIZE / 2.0;
-            gc.fillPolygon(new double[]{cx - 9, cx + 13, cx - 9}, new double[]{cy - 12, cy, cy + 12}, 3);
-        } else {
-            double sx = PAUSE_BTN_X + (PAUSE_BTN_SIZE / 2.0) - 9, sy = PAUSE_BTN_Y + (PAUSE_BTN_SIZE - 22) / 2.0;
-            gc.fillRect(sx, sy, 6, 22);
-            gc.fillRect(sx + 12, sy, 6, 22);
-        }
+
+        double sx = PAUSE_BTN_X + (PAUSE_BTN_SIZE / 2.0) - 9, sy = PAUSE_BTN_Y + (PAUSE_BTN_SIZE - 22) / 2.0;
+        gc.fillRect(sx, sy, 6, 22);
+        gc.fillRect(sx + 12, sy, 6, 22);
     }
 
     /**

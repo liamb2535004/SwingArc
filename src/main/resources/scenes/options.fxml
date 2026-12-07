@@ -76,7 +76,6 @@
     <bottom>
         <HBox alignment="CENTER" spacing="30.0" BorderPane.alignment="CENTER">
             <children>
-                <Button fx:id="returnToGameButton" mnemonicParsing="false" onAction="#returnToGame" prefHeight="32.0" prefWidth="155.0" text="Return to game" />
                 <Button mnemonicParsing="false" onAction="#returnToMenu" prefHeight="32.0" prefWidth="155.0" text="Return to menu" />
             </children>
         </HBox>

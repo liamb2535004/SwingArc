@@ -92,19 +92,21 @@ public class LevelLoader extends BaseController {
 
         // Handle top-right pause toggle and pause-menu scene transitions
         gameCanvas.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
-            if (isRectClicked(e.getX(), e.getY(), PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE)) {
-                isPaused = !isPaused;
+            if (!isPaused && isRectClicked(e.getX(), e.getY(), PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE)) {
+                isPaused = true;
                 render();
-            } else if (isPaused && masterController != null) {
-                if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, HOW_TO_PLAY_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
-                    gameController.stop();
-                    masterController.loadScene("/scenes/how-to-play.fxml", "How to Play");
-                } else if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, SETTINGS_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
-                    gameController.stop();
-                    masterController.loadScene("/scenes/options.fxml", "Options");
-                } else if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, MAIN_MENU_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
-                    gameController.stop();
-                    masterController.loadScene("/scenes/main-menu.fxml", "Main menu");
+            } else if (isPaused) {
+                if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, RESUME_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                    isPaused = false;
+                    render();
+                } else if (masterController != null) {
+                    if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, HOW_TO_PLAY_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                        gameController.stop();
+                        masterController.loadScene("/scenes/how-to-play.fxml", "How to Play");
+                    } else if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, MAIN_MENU_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
+                        gameController.stop();
+                        masterController.loadScene("/scenes/main-menu.fxml", "Main menu");
+                    }
                 }
             }
         });

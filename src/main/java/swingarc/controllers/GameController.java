@@ -270,11 +270,11 @@ public class GameController {
         holeDelay.setOnFinished(event -> {
             int nextHole = level.getHoleNumber() + 1;
             if (nextHole <= TOTAL_HOLES) {
-                view.startHole(nextHole);
+                view.switchToScorecard();
                 syncBallToCurrentHole();
             } else {
                 stop();
-                view.onCourseCompleted();
+                view.switchToScorecard();
             }
         });
         holeDelay.play();

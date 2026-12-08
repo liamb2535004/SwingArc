@@ -37,6 +37,7 @@ public class GameController {
     private final Ball ball;
     private final Timeline physicsTimeline;
     private final SoundEffect hardHitSound = new SoundEffect("/sounds/hit.mp3");
+    private final SoundEffect inHoleSound = new SoundEffect("/sounds/in_hole.mp3");
     private final SoundEffect puttSound = new SoundEffect("/sounds/putt.mp3");
     private Vector2D lastSafePosition;
     private Vector2D pendingLaunchVelocity = null;
@@ -312,6 +313,8 @@ public class GameController {
                 view.switchToScorecard();
             }
         });
+
+        inHoleSound.play();
         holeDelay.play();
     }
 

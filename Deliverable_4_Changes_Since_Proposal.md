@@ -169,7 +169,19 @@ from 15 September 2026 to 7 December 2026 and has about 160 commits.
 
 ## 4. Trello usage
 
-We tracked tasks on a Trello board with the lists **Backlog → To Do → In Progress
-→ Testing → Done**. Each card describes one task and is assigned to the team
-member responsible. Cards were moved across the lists as the work progressed, and
-a card only moved to Done after it had been tested.
+Our board is at <https://trello.com/b/vIRhXr9u/swingarc>. It has the lists
+**Backlog**, **To Do**, **In Progress** and **Done**. The proposal also planned a
+Testing list, but we tracked testing with a "Final Testing" card and its
+checklist instead. At submission time every task is in Done (11 cards).
+
+Each card is a clearly named task, assigned to the team members who did it, and
+many have checklists that were completed (for example 5/5 on "Physics
+Engine/Collisions" and "Graphics and UI/UX", 3/3 on the build setup card, 2/2 on
+"Data storage" and 12/12 on "Final Testing"). The cards cover:
+
+* Setup: "Initialize GitHub repo", "Trello board organization" and "Pull current
+  remote code. Configure Java, JavaFX & Maven versions to match pom file".
+* Features: "Physics Engine/Collisions", "Hook up Physics engine to rendering",
+  "Graphics and UI/UX", "Map designs (9+)", "Data storage" and "Sound design".
+* Teamwork and quality: "Merge PR requests and solve conflicts" (all three of
+  us) and "Final Testing" (all three of us).

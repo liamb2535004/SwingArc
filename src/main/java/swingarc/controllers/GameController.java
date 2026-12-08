@@ -39,6 +39,7 @@ public class GameController {
     private final SoundEffect hardHitSound = new SoundEffect("/sounds/hit.mp3");
     private final SoundEffect inHoleSound = new SoundEffect("/sounds/in_hole.mp3");
     private final SoundEffect puttSound = new SoundEffect("/sounds/putt.mp3");
+    private final SoundEffect splashSound = new SoundEffect("/sounds/splash.mp3");
     private Vector2D lastSafePosition;
     private Vector2D pendingLaunchVelocity = null;
     private boolean isAiming = false;
@@ -283,6 +284,8 @@ public class GameController {
             isTransitioning = false;
             view.render();
         });
+
+        splashSound.play();
         hazardDelay.play();
     }
 

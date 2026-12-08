@@ -33,8 +33,8 @@ are nine holes."
 | 2:20 | **Press and hold on the ball and drag** backwards. Keep holding. | "While I drag, I get a dashed trajectory preview and the power gauge on the right fills up. The further I drag, the harder the shot." |
 | 2:50 | Release. Let the ball fly and roll. | "Release to shoot. The physics engine handles gravity, wind and friction, and the collision code handles the terrain." |
 | 3:20 | Point out **sand** and **water**. Hit a shot into the **water** on purpose. | "Different surfaces behave differently. Each surface has its own friction. If you land in water, the ball is put back at its last safe spot." |
-| 3:50 | Click the **pause button** (top right). | "The pause menu stops the game and lets us resume, open How to Play, or go back to the main menu." |
-| 4:10 | Click **Resume**. Play the hole to the cup (have a good shot rehearsed). | "Resume puts us right back where we were." |
+| 3:50 | Click the **pause button** (top right), or press **ESC**. | "The pause menu stops the game and lets us resume, open How to Play, or go back to the main menu. ESC pauses and resumes from the keyboard." |
+| 4:10 | Press **ESC** again (or click **Resume**). Play the hole to the cup (have a good shot rehearsed). | "Resume puts us right back where we were." |
 | 4:50 | The **scorecard** appears after the hole. | "After each hole we get a scorecard. Our best score for every hole is saved to a file in the user's home folder, so it is still there next time." |
 | 5:20 | Optionally go to **Level Select** and show a harder hole with obstacles (red). | "Later holes add obstacles and more hazards." |
 | 5:45 | Wrap up. | "That is the game. Now we'll walk through how it is built." |
@@ -72,8 +72,8 @@ will cover our own part."
   the ball."
 - "These classes have no JavaFX code in them, so they are easy to unit test.
   `BallTest`, `PhysicsEngineTest` and `CollisionDetectorTest` cover them."
-- "I also wrote the `Vector2D` math class, and I added the `drawTopHUD` and power
-  gauge drawing and the pause menu work."
+- "I also extended the `Vector2D` math helpers the physics needs, and wrote the unit
+  tests for all of this."
 - *(Show: Diagram A, physics classes. Javadoc: `PhysicsEngine`, `CollisionDetector`.)*
 
 ### Yoonchan — UI and controllers (`swingarc.controllers`, about 80 s)
@@ -105,6 +105,8 @@ will cover our own part."
   it keeps no game state. Splitting the original `LevelLoader` into these two
   classes is what gave us a clean MVC separation."
 - "`ScorecardData` collects the nine-hole scores for the end screen."
+- "I also built the in-game HUD, the power gauge, the pause menu (button or ESC key)
+  and the background music."
 - "Everything is documented with Javadoc, which I'll show now."
 - *(Show: Diagram A / B, then the Javadoc package list.)*
 

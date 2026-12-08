@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import lombok.Getter;
@@ -126,15 +128,24 @@ public class LevelLoader extends BaseController {
         gameCanvas.setOnMouseDragged(gameController::onMouseDragged);
         gameCanvas.setOnMouseReleased(gameController::onMouseReleased);
 
+        // ESC toggles the pause menu. The scene is created after the FXML is loaded,
+        // so the handler is attached as soon as the root pane joins a scene.
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.addEventHandler(KeyEvent.KEY_PRESSED, this::onKeyPressed);
+            }
+        });
+        if (rootPane.getScene() != null) {
+            rootPane.getScene().addEventHandler(KeyEvent.KEY_PRESSED, this::onKeyPressed);
+        }
+
         // Handle top-right pause toggle and pause-menu scene transitions
         gameCanvas.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
             if (!isPaused && isRectClicked(e.getX(), e.getY(), PAUSE_BTN_X, PAUSE_BTN_Y, PAUSE_BTN_SIZE, PAUSE_BTN_SIZE)) {
-                isPaused = true;
-                render();
+                togglePause();
             } else if (isPaused) {
                 if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, RESUME_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
-                    isPaused = false;
-                    render();
+                    togglePause();
                 } else if (masterController != null) {
                     if (isRectClicked(e.getX(), e.getY(), MENU_BTN_X, HOW_TO_PLAY_BTN_Y, MENU_BTN_WIDTH, MENU_BTN_HEIGHT)) {
                         gameController.stop();
@@ -153,6 +164,37 @@ public class LevelLoader extends BaseController {
         startHole(selectedHole);
         gameController.start();
         Platform.runLater(this::render);
+    }
+
+    /**
+     * Handles keyboard input for the hole scene. ESC pauses the game, or resumes it
+     * when the pause menu is already showing.
+     *
+     * @param e the key-pressed event
+     */
+    private void onKeyPressed(KeyEvent e) {
+        if (e.getCode() == KeyCode.ESCAPE) {
+            togglePause();
+            e.consume();
+        }
+    }
+
+    /**
+     * Pauses the game, or resumes it if it is already paused, then redraws. Pausing
+     * cancels an aim in progress without taking a stroke and is ignored while a
+     * hazard reset or hole-completion transition is playing.
+     */
+    public void togglePause() {
+        if (isPaused) {
+            isPaused = false;
+        } else {
+            if (gameController != null) {
+                if (!gameController.canPause()) return;
+                gameController.cancelAim();
+            }
+            isPaused = true;
+        }
+        render();
     }
 
     /**

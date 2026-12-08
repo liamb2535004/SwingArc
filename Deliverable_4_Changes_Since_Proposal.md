@@ -11,24 +11,61 @@ describes how we used Git and Trello.
 
 ## 1. Changes since the proposal
 
-Each item below was checked against the current source code. For every change we
-explain why it was added.
+The proposal (Deliverable 1, 14 September 2026) described a 2D golf game with nine
+holes, side view with a scrolling camera, click-and-drag aiming with a preview
+line and power bar, wind, a scorecard, and a menu, level select, HUD and results
+screen. All of those features are in the finished game. The tables below show
+where the implementation differs from the proposal. Every item was checked against
+the current source code.
+
+### 1.0 Proposed classes versus implemented classes
+
+| Proposal | Implementation | Notes |
+|---|---|---|
+| `MainApp` | `App` | Same role: starts the app, plays the background music. |
+| `SceneManager` | `MasterController` | Loads each FXML scene and adds the button click sound to every button. |
+| `GameLoop` (planned as an `AnimationTimer`) | A 60 FPS fixed-timestep `Timeline` inside `GameController` | The `Timeline` steps the physics, then redraws the canvas after every step. |
+| `PhysicsEngine`, `Vector2D`, `Ball`, `Level`, `CollisionDetector` | Same names | `Ball` gained `inWater` and `grounded` flags, `PhysicsEngine` gained global power and gravity multipliers. |
+| `Obstacle` (`SandTrap`, `Water`, `Wall`) | `Obstacle`, `TerrainSegment` and the `TerrainType` enum (`FAIRWAY`, `ROUGH`, `SAND`, `WATER`, `WALL`) | An enum with a friction and bounce value per surface replaced three separate subclasses. |
+| `InputController` | `GameController` (press, drag, release) with canvas events routed by `LevelLoader` | Aiming, trajectory preview and launching live in `GameController`. |
+| `ScoreManager` | `ScorecardData` (per-run scores) and `PlayerDataManager` (saved best scores) | See 1.3. |
+| `LevelLoader` | `LevelLoader` and `LevelView` | See 1.6. |
+| *(not planned)* | `BaseController`, `MainMenuController`, `LevelSelectController`, `OptionsController`, `HowToPlayController`, `EndScreenController`, `SoundEffect` | One controller per FXML screen, plus the Options and How to Play screens. |
+
+Other differences from the proposal:
+
+* **Java version:** the proposal said Java 17. The project compiles at language
+  level 16 (`pom.xml`) and the README asks for JDK 17 or newer.
+* **Testing:** the proposal planned JUnit 5 tests for the physics and score
+  counting. The suite now has 48 tests covering `Ball`, `PhysicsEngine`,
+  `CollisionDetector`, `Vector2D`, the environment classes and `LevelLoader`.
+* **Extras:** the proposal said sound and saving the best score were optional
+  extras "if we finish early". Both were implemented (1.2 and 1.3).
+
+The sections below explain each addition that goes beyond the proposal and why we
+made it.
 
 ### 1.1 Pause menu
 
 * **Where:** `LevelLoader` (input handling and pause state), `LevelView`
   (`drawPauseOverlay`, `drawPauseMenuButton`) and the pause button drawn in the
   HUD by `drawTopHUD`.
-* **What it does:** A pause button in the top-right corner of the HUD freezes
-  input (`GameController` ignores mouse events while `isPaused()` is true) and
-  shows an overlay with *Resume*, *How to Play* and *Main Menu* buttons.
+* **What it does:** The pause button in the top-right corner of the HUD, or the
+  **ESC** key, opens the pause menu. It freezes the ball (the physics step is
+  skipped while `isPaused()` is true), blocks aiming input, and shows an overlay
+  with *Resume*, *How to Play* and *Return to menu* buttons and the hint "Press ESC
+  to resume". Pressing ESC again, or clicking *Resume*, continues the hole.
 * **Why:** A round of nine holes takes several minutes. Players need a way to
   stop, re-read the controls, or leave the hole without closing the program.
+* **ESC handling:** `LevelLoader.togglePause()` is the single entry point for the
+  button, the Resume button and the ESC key. If the player is in the middle of a
+  drag when the game is paused, the aim is cancelled without costing a stroke
+  (`GameController.cancelAim()`). Pausing is ignored while a water-hazard reset or
+  hole-completion transition is playing (`GameController.canPause()`), so the menu
+  cannot interrupt those timed sequences. The key handler is attached to the scene
+  that contains the hole, so ESC does nothing on other screens.
 * **Note:** The overlay is drawn on the game canvas, not in FXML, so it stays
-  consistent with the rest of the hole rendering. In the current build the pause
-  menu opens from the HUD button. A hint about pausing with the ESC key was added
-  to the UI earlier (commit `1f93daa`), but there is no keyboard handler for ESC in
-  the code today, so the button is the supported way to pause.
+  consistent with the rest of the hole rendering.
 
 ### 1.2 Background music and button click sounds (`SoundEffect`)
 
@@ -84,8 +121,10 @@ explain why it was added.
 ### 1.6 `LevelLoader` split into `LevelLoader` and `LevelView` (MVC)
 
 * **Where:** `swingarc.level.LevelLoader` and `swingarc.level.LevelView`.
-* **What changed:** Level loading, input handling and rendering started out in one
-  class. They are now separate:
+* **What changed:** The proposal listed a single `LevelLoader` that loads a hole's
+  data. The class grew to hold loading, session state, input handling and drawing.
+  On 6 December 2026 the drawing code was moved out into a new class, so the two
+  are now separate:
   * `LevelLoader` extends `BaseController`. It loads the hole JSON with Gson,
     owns the session state and routes canvas mouse events.
   * `LevelView` only draws. Its `render(...)` method receives everything it needs

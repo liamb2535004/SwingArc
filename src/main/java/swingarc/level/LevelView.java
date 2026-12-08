@@ -144,6 +144,10 @@ public class LevelView {
         drawPauseMenuButton(gc, HOW_TO_PLAY_BTN_Y, "HOW TO PLAY");
         drawPauseMenuButton(gc, MAIN_MENU_BTN_Y, "RETURN TO MENU");
 
+        gc.setFill(Color.web("#A0AEC0"));
+        gc.setFont(Font.font("Outfit", FontWeight.NORMAL, 18));
+        gc.fillText("Press ESC to resume", VIRTUAL_WIDTH / 2.0, 725);
+
         gc.setTextAlign(TextAlignment.LEFT);
     }
 

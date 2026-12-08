@@ -78,7 +78,7 @@ public class LevelLoader extends BaseController {
     }
 
     /**
-     * Deserializes a hole JSON definition from /levels/hole<n>.json.
+     * Deserializes a hole JSON definition from /levels/hole{@code <n>}.json.
      *
      * @param holeNumber 1-based hole number corresponding to the JSON resource
      * @return parsed Level instance

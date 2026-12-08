@@ -7,6 +7,7 @@ import javafx.animation.Timeline;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import swingarc.PlayerDataManager;
+import swingarc.SoundEffect;
 import swingarc.environment.Level;
 import swingarc.environment.Vector2D;
 import swingarc.level.LevelLoader;
@@ -35,11 +36,14 @@ public class GameController {
     private final PhysicsEngine physicsEngine;
     private final Ball ball;
     private final Timeline physicsTimeline;
-
+    private final SoundEffect hardHitSound = new SoundEffect("/sounds/hit.mp3");
+    private final SoundEffect inHoleSound = new SoundEffect("/sounds/in_hole.mp3");
+    private final SoundEffect puttSound = new SoundEffect("/sounds/putt.mp3");
+    private final SoundEffect splashSound = new SoundEffect("/sounds/splash.mp3");
     private Vector2D lastSafePosition;
+    private Vector2D pendingLaunchVelocity = null;
     private boolean isAiming = false;
     private boolean isTransitioning = false;
-    private Vector2D pendingLaunchVelocity = null;
 
     /**
      * Constructs a {@code GameController} bound to the given {@link LevelLoader}
@@ -71,6 +75,29 @@ public class GameController {
      */
     public void stop() {
         physicsTimeline.stop();
+    }
+
+    /**
+     * Reports whether the game may be paused right now. Pausing is refused while a
+     * hazard reset or hole-completion transition is playing, so the pause menu can
+     * never interrupt those timed sequences.
+     *
+     * @return {@code true} if no transition is in progress
+     */
+    public boolean canPause() {
+        return !isTransitioning;
+    }
+
+    /**
+     * Cancels an aim in progress (for example when the game is paused mid-drag)
+     * without taking a stroke, and clears the trajectory preview and power gauge.
+     */
+    public void cancelAim() {
+        if (!isAiming) return;
+        isAiming = false;
+        pendingLaunchVelocity = null;
+        view.setTrajectoryDots(List.of());
+        view.setPowerRatio(0.0);
     }
 
     /**
@@ -146,6 +173,13 @@ public class GameController {
         if (pendingLaunchVelocity != null && pendingLaunchVelocity.magnitude() > 25.0) {
             lastSafePosition = new Vector2D(ball.getPosition());
             physicsEngine.launch(ball, pendingLaunchVelocity);
+
+            if (pendingLaunchVelocity.magnitude() < 500.0) {
+                puttSound.play();
+            } else {
+                hardHitSound.play();
+            }
+
             view.setStrokes(view.getStrokes() + 1);
         }
         pendingLaunchVelocity = null;
@@ -250,6 +284,8 @@ public class GameController {
             isTransitioning = false;
             view.render();
         });
+
+        splashSound.play();
         hazardDelay.play();
     }
 
@@ -280,6 +316,8 @@ public class GameController {
                 view.switchToScorecard();
             }
         });
+
+        inHoleSound.play();
         holeDelay.play();
     }
 

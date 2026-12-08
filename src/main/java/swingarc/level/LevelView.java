@@ -144,6 +144,10 @@ public class LevelView {
         drawPauseMenuButton(gc, HOW_TO_PLAY_BTN_Y, "HOW TO PLAY");
         drawPauseMenuButton(gc, MAIN_MENU_BTN_Y, "RETURN TO MENU");
 
+        gc.setFill(Color.web("#A0AEC0"));
+        gc.setFont(Font.font("Outfit", FontWeight.NORMAL, 18));
+        gc.fillText("Press ESC to resume", VIRTUAL_WIDTH / 2.0, 725);
+
         gc.setTextAlign(TextAlignment.LEFT);
     }
 
@@ -341,27 +345,30 @@ public class LevelView {
     }
 
     /**
-     * Draws the vertical shot power gauge clamped to [0.0, 1.0].
+     * Draws the horizontal shot power gauge clamped to [0.0, 1.0].
      *
-     * @param gc         graphics context in virtual space
-     * @param powerRatio fill ratio for the power bar
+     * @param gc         Graphics context in virtual space
+     * @param powerRatio Fill ratio for the power bar
      */
     private void drawPowerGauge(GraphicsContext gc, double powerRatio) {
-        double barX = VIRTUAL_WIDTH - 125, barY = 550, barW = 56, barH = 340;
+        double barW = 400, barH = 56;
+        double barX = (VIRTUAL_WIDTH - barW) / 2.0;
+        double barY = VIRTUAL_HEIGHT - barH - 40; // 40px padding from bottom edge
+
+        // Outer background container
         gc.setFill(Color.web("#1E2530"));
         gc.fillRect(barX, barY, barW, barH);
 
-        double fillH = (barH - 16) * Math.max(0.0, Math.min(1.0, powerRatio));
+        // Inner fill (grows left to right)
+        double clampedRatio = Math.max(0.0, Math.min(1.0, powerRatio));
+        double fillW = (barW - 16) * clampedRatio;
         gc.setFill(Color.web("#1BC45D"));
-        gc.fillRect(barX + 8, barY + barH - 8 - fillH, barW - 16, fillH);
+        gc.fillRect(barX + 8, barY + 8, fillW, barH - 16);
 
-        gc.save();
-        gc.translate(barX + (barW / 2.0) + 5, barY + 48);
-        gc.rotate(-90);
+        // Label centered inside the bar
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font("Outfit", FontWeight.BOLD, 14));
         gc.setTextAlign(TextAlignment.CENTER);
-        gc.fillText("POWER", 0, 0);
-        gc.restore();
+        gc.fillText("POWER", barX + (barW / 2.0), barY + (barH / 2.0) + 5);
     }
 }

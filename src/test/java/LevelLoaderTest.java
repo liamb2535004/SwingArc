@@ -160,4 +160,21 @@ public class LevelLoaderTest {
             loader.setTrajectoryDots(List.of(new Vector2D(0, 0), new Vector2D(10, 10)));
         });
     }
+
+    @Test
+    @DisplayName("togglePause pauses and resumes, and startHole clears the pause flag")
+    void testTogglePauseSwitchesStateAndStartHoleResumes() {
+        loader.startHole(1);
+        assertFalse(loader.isPaused());
+
+        loader.togglePause();
+        assertTrue(loader.isPaused());
+
+        loader.togglePause();
+        assertFalse(loader.isPaused());
+
+        loader.togglePause();
+        loader.startHole(2);
+        assertFalse(loader.isPaused());
+    }
 }

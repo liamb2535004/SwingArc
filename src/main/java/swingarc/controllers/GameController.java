@@ -74,6 +74,29 @@ public class GameController {
     }
 
     /**
+     * Reports whether the game may be paused right now. Pausing is refused while a
+     * hazard reset or hole-completion transition is playing, so the pause menu can
+     * never interrupt those timed sequences.
+     *
+     * @return {@code true} if no transition is in progress
+     */
+    public boolean canPause() {
+        return !isTransitioning;
+    }
+
+    /**
+     * Cancels an aim in progress (for example when the game is paused mid-drag)
+     * without taking a stroke, and clears the trajectory preview and power gauge.
+     */
+    public void cancelAim() {
+        if (!isAiming) return;
+        isAiming = false;
+        pendingLaunchVelocity = null;
+        view.setTrajectoryDots(List.of());
+        view.setPowerRatio(0.0);
+    }
+
+    /**
      * Resets ball motion, hazard flags, aiming state, and position to the active
      * hole's tee coordinates, then refreshes the view.
      */

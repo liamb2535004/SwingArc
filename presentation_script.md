@@ -50,8 +50,8 @@ Show **Diagram A** and **Diagram B** (`docs_pipeline/diagramA_final.png`,
 `docs_pipeline/diagramB_final.png`) and the Javadoc home page
 (`target/site/apidocs/index.html`) as each person talks.
 
-> Confirm before presenting which package each diagram page shows, and say
-> "page 1 / page 2" accordingly. The class names below match the current code.
+> Diagram A is the model: course data, ball, physics and scoring. Diagram B is the
+> controllers and the hole view. The class names below match the current code.
 
 **Intro (Liam, 20 s):** "The project follows Model–View–Controller. There are four
 packages: `swingarc.controllers`, `swingarc.environment` and `swingarc.physics` for

@@ -1,139 +1,73 @@
 # Deliverable 4 — Changes Since the Proposal
 
-**SwingArc** · Program Development in a Graphical Environment · Fall 2026
+SwingArc · Program Development in a Graphical Environment · Fall 2026
 Team: Kian, Yoonchan, Liam
 
-SwingArc is a 2D cross-section golf game built with Java and JavaFX. The player
-drags and releases to aim, sees a trajectory preview and a power gauge, and plays
-a nine-hole course loaded from JSON files. This document lists what changed
-between the proposal and the implementation, shows the running game, and
-describes how we used Git and Trello.
+SwingArc is a 2D golf game built with Java and JavaFX. You drag the ball back and release to hit it, a dashed line previews the shot while you aim, and a power gauge shows how hard you're pulling. The course has nine holes, each loaded from a JSON file. This document covers what changed between the proposal and the finished game, shows the game running, and explains how we used Git and Trello.
 
 ## 1. Changes since the proposal
 
-The proposal (Deliverable 1, 14 September 2026) described a 2D golf game with nine
-holes, side view with a scrolling camera, click-and-drag aiming with a preview
-line and power bar, wind, a scorecard, and a menu, level select, HUD and results
-screen. All of those features are in the finished game. The tables below show
-where the implementation differs from the proposal. Every item was checked against
-the current source code.
+The proposal (Deliverable 1, 14 September 2026) promised nine holes, a side view with a scrolling camera, click-and-drag aiming with a preview line and a power bar, wind, a scorecard, and a menu, level select, HUD and results screen. All of that is in the game. The differences are in how we built it and in a few things we added along the way. I checked every item below against the current code.
 
-### 1.0 Proposed classes versus implemented classes
+### 1.0 Proposed classes and what we ended up with
 
 | Proposal | Implementation | Notes |
 |---|---|---|
-| `MainApp` | `App` | Same role: starts the app, plays the background music. |
-| `SceneManager` | `MasterController` | Loads each FXML scene and adds the button click sound to every button. |
-| `GameLoop` (planned as an `AnimationTimer`) | A 60 FPS fixed-timestep `Timeline` inside `GameController` | The `Timeline` steps the physics, then redraws the canvas after every step. |
-| `PhysicsEngine`, `Vector2D`, `Ball`, `Level`, `CollisionDetector` | Same names | `Ball` gained `inWater` and `grounded` flags, `PhysicsEngine` gained global power and gravity multipliers. |
-| `Obstacle` (`SandTrap`, `Water`, `Wall`) | `Obstacle`, `TerrainSegment` and the `TerrainType` enum (`FAIRWAY`, `ROUGH`, `SAND`, `WATER`, `WALL`) | An enum with a friction and bounce value per surface replaced three separate subclasses. |
-| `InputController` | `GameController` (press, drag, release) with canvas events routed by `LevelLoader` | Aiming, trajectory preview and launching live in `GameController`. |
-| `ScoreManager` | `ScorecardData` (per-run scores) and `PlayerDataManager` (saved best scores) | See 1.3. |
+| `MainApp` | `App` | Starts the app and the background music. |
+| `SceneManager` | `MasterController` | Loads each FXML scene and puts the click sound on every button. |
+| `GameLoop` (planned as an `AnimationTimer`) | A 60 FPS fixed-timestep `Timeline` inside `GameController` | Each tick steps the physics and then redraws the canvas. |
+| `PhysicsEngine`, `Vector2D`, `Ball`, `Level`, `CollisionDetector` | Same names | `Ball` gained `inWater` and `grounded` flags. `PhysicsEngine` gained global power and gravity multipliers. |
+| `Obstacle` (`SandTrap`, `Water`, `Wall`) | `Obstacle`, `TerrainSegment` and the `TerrainType` enum (`FAIRWAY`, `ROUGH`, `SAND`, `WATER`, `WALL`) | One enum with a friction and bounce value per surface replaced three subclasses. |
+| `InputController` | `GameController` (press, drag, release), with canvas events routed by `LevelLoader` | Aiming, the trajectory preview and launching all live in `GameController`. |
+| `ScoreManager` | `ScorecardData` (scores for the current run) and `PlayerDataManager` (saved best scores) | See 1.3. |
 | `LevelLoader` | `LevelLoader` and `LevelView` | See 1.6. |
-| *(not planned)* | `BaseController`, `MainMenuController`, `LevelSelectController`, `OptionsController`, `HowToPlayController`, `EndScreenController`, `SoundEffect` | One controller per FXML screen, plus the Options and How to Play screens. |
+| (not planned) | `BaseController`, `MainMenuController`, `LevelSelectController`, `OptionsController`, `HowToPlayController`, `EndScreenController`, `SoundEffect` | One controller per FXML screen, plus the Options and How to Play screens. |
 
-Other differences from the proposal:
+A few other things differ from the proposal. We wrote Java 17 in the proposal, but the project compiles at language level 16 (see `pom.xml`) and the README asks for JDK 17 or newer. The proposal planned JUnit 5 tests for the physics and score counting. The suite now has 48 tests covering `Ball`, `PhysicsEngine`, `CollisionDetector`, `Vector2D`, the environment classes and `LevelLoader`. We also called sound and saved best scores optional extras "if we finish early". We finished both (see 1.2 and 1.3).
 
-* **Java version:** the proposal said Java 17. The project compiles at language
-  level 16 (`pom.xml`) and the README asks for JDK 17 or newer.
-* **Testing:** the proposal planned JUnit 5 tests for the physics and score
-  counting. The suite now has 48 tests covering `Ball`, `PhysicsEngine`,
-  `CollisionDetector`, `Vector2D`, the environment classes and `LevelLoader`.
-* **Extras:** the proposal said sound and saving the best score were optional
-  extras "if we finish early". Both were implemented (1.2 and 1.3).
-
-The sections below explain each addition that goes beyond the proposal and why we
-made it.
+The rest of this section covers each addition and why we made it.
 
 ### 1.1 Pause menu
 
-* **Where:** `LevelLoader` (input handling and pause state), `LevelView`
-  (`drawPauseOverlay`, `drawPauseMenuButton`) and the pause button drawn in the
-  HUD by `drawTopHUD`.
-* **What it does:** The pause button in the top-right corner of the HUD, or the
-  **ESC** key, opens the pause menu. It freezes the ball (the physics step is
-  skipped while `isPaused()` is true), blocks aiming input, and shows an overlay
-  with *Resume*, *How to Play* and *Return to menu* buttons and the hint "Press ESC
-  to resume". Pressing ESC again, or clicking *Resume*, continues the hole.
-* **Why:** A round of nine holes takes several minutes. Players need a way to
-  stop, re-read the controls, or leave the hole without closing the program.
-* **ESC handling:** `LevelLoader.togglePause()` is the single entry point for the
-  button, the Resume button and the ESC key. If the player is in the middle of a
-  drag when the game is paused, the aim is cancelled without costing a stroke
-  (`GameController.cancelAim()`). Pausing is ignored while a water-hazard reset or
-  hole-completion transition is playing (`GameController.canPause()`), so the menu
-  cannot interrupt those timed sequences. The key handler is attached to the scene
-  that contains the hole, so ESC does nothing on other screens.
-* **Note:** The overlay is drawn on the game canvas, not in FXML, so it stays
-  consistent with the rest of the hole rendering.
+The pause button in the top-right corner of the HUD opens the pause menu, and so does the ESC key. While the menu is open the ball stops moving and aiming is blocked. The overlay offers Resume, How to Play and Return to menu, with a line at the bottom saying "Press ESC to resume". Pressing ESC again, or clicking Resume, continues the hole.
 
-### 1.2 Background music and button click sounds (`SoundEffect`)
+A round of nine holes takes a few minutes, and players need a way to stop, reread the controls or leave without closing the program. The code is in `LevelLoader` (input and pause state) and `LevelView` (`drawPauseOverlay`, `drawPauseMenuButton`).
 
-* **Where:** `swingarc.SoundEffect`, `App` (starts the music),
-  `MasterController` (plays the click sound), `OptionsController` (volume slider).
-* **What it does:** `SoundEffect` wraps a JavaFX `MediaPlayer`. Static methods start
-  a looping background track (`/sounds/music.mp3`) once for all scenes and set a
-  global master volume. Instances play short effects such as
-  `/sounds/button_click.mp3`. The Options volume slider changes the master volume.
-* **Why:** Audio feedback makes the menus feel responsive and gives the game some
-  atmosphere. The shared master volume lets the player mute or lower everything
-  from one place.
+The button, the Resume button and the ESC key all go through one method, `LevelLoader.togglePause()`. If the player is partway through a drag when the game pauses, the aim is cancelled and no stroke is counted (`GameController.cancelAim()`). Pausing is ignored while a water-hazard reset or a hole-completion animation is playing (`GameController.canPause()`), so the menu can't cut those off. The key handler is attached to the scene that holds the hole, so ESC does nothing on the other screens. The overlay is drawn on the game canvas rather than in FXML, which keeps it consistent with the rest of the hole rendering.
 
-### 1.3 Persistent high-score save file (`PlayerDataManager`)
+### 1.2 Background music and sound effects (`SoundEffect`)
 
-* **Where:** `swingarc.PlayerDataManager`, `ScorecardData`, `EndScreenController`.
-* **What it does:** `PlayerDataManager` is a singleton that stores the best score
-  for each hole in `saves.csv`. The file lives in the user's home folder under
-  `.swingarc/`. On first run it is copied from a default file packaged in the
-  resources. `saveHoleScore` only overwrites a hole's entry when the new score
-  beats the stored one. The scorecard shown after each hole reads these values.
-* **Why:** Golf is a game of improving your own score. Keeping the file outside
-  the jar means scores survive between sessions and are not lost when the
-  application is rebuilt.
+`SoundEffect` wraps a JavaFX `MediaPlayer`. Its static methods start one looping music track (`/sounds/music.mp3`) for all scenes and set a shared master volume. Instances play short effects: the button click, a ball hit that sounds different depending on how hard the ball is struck, a splash when it lands in water, and a sound when it drops into the cup. `App` starts the music, `MasterController` plays the click, and the volume slider in `OptionsController` changes the master volume.
 
-### 1.4 Lombok dependency
+Sound makes the menus feel responsive and gives the game some atmosphere. Because the volume is shared, one slider lowers or mutes everything.
 
-* **Where:** `pom.xml` (`lombok` 1.18.42, scope `provided`), `module-info.java`
-  (`requires static lombok`), used in `LevelLoader` and `PlayerDataManager`.
-* **What it does:** `@Getter` and `@Setter` generate accessors at compile time.
-  The commit that introduced it ("Slashed boilerplate code in LevelLoader in
-  favor of Lombok") removed the hand-written getters and setters from
-  `LevelLoader`.
-* **Why:** `LevelLoader` holds a lot of session state (current level, ball
-  position, strokes, total score, selected hole). Generated accessors keep the
-  class short and readable.
-* **Build note:** Lombok has to be registered as an annotation processor. We added
-  `annotationProcessorPaths` to the compiler plugin so the project also builds on
-  JDK 23 and later, where processors on the classpath are no longer picked up
-  automatically.
+### 1.3 Saved high scores (`PlayerDataManager`)
 
-### 1.5 Power and gravity multiplier sliders in Options
+`PlayerDataManager` is a singleton that keeps the best score for each hole in a file called `saves.csv`. The file sits in a `.swingarc` folder in the user's home directory. On the first run it is copied from a default file packaged in the resources. `saveHoleScore` only overwrites a hole's entry when the new score is better, and the scorecard shown after each hole reads these values.
 
-* **Where:** `OptionsController`, `options.fxml`, `PhysicsEngine`
-  (`setPowerMultiplier`, `setGravityMultiplier` and their getters).
-* **What it does:** Two sliders next to the volume slider change how hard a shot
-  launches and how strongly gravity pulls on the ball. The current value is shown
-  as text (for example `1.0x`) and the settings carry over between holes.
-* **Why:** Players have different preferences, and the sliders let us tune the
-  feel of the game during testing without editing constants. They also give the
-  game a simple difficulty setting.
+Improving your own score is most of the fun in golf. Storing the file outside the jar means the scores survive between sessions and rebuilds. The classes involved are `PlayerDataManager`, `ScorecardData` and `EndScreenController`.
 
-### 1.6 `LevelLoader` split into `LevelLoader` and `LevelView` (MVC)
+### 1.4 Lombok
 
-* **Where:** `swingarc.level.LevelLoader` and `swingarc.level.LevelView`.
-* **What changed:** The proposal listed a single `LevelLoader` that loads a hole's
-  data. The class grew to hold loading, session state, input handling and drawing.
-  On 6 December 2026 the drawing code was moved out into a new class, so the two
-  are now separate:
-  * `LevelLoader` extends `BaseController`. It loads the hole JSON with Gson,
-    owns the session state and routes canvas mouse events.
-  * `LevelView` only draws. Its `render(...)` method receives everything it needs
-    as arguments (terrain, obstacles, cup, ball, trajectory dots, strokes,
-    score, power ratio, pause flag) and holds no game state.
-  * The model lives in `swingarc.environment` and `swingarc.physics`.
-* **Why:** The course requires a clear Model–View–Controller separation. Moving
-  all drawing code into `LevelView` means the controller no longer contains any
-  rendering logic, and the model classes have no JavaFX dependencies.
+We added Lombok 1.18.42 (scope `provided` in `pom.xml`, `requires static lombok` in `module-info.java`). It is used in `LevelLoader` and `PlayerDataManager`, where `@Getter` and `@Setter` generate the accessors at compile time. The commit that introduced it, "Slashed boilerplate code in LevelLoader in favor of Lombok", deleted the hand-written getters and setters from `LevelLoader`.
+
+`LevelLoader` carries a lot of session state: the current level, ball position, strokes, total score and selected hole. Without Lombok that is a long run of trivial methods.
+
+Lombok has to be registered as an annotation processor. JDK 23 and newer no longer pick processors up from the classpath, so the build broke on those versions. We added `annotationProcessorPaths` to the compiler plugin, and the project now builds on both older and newer JDKs.
+
+### 1.5 Power and gravity sliders in Options
+
+The Options screen has two sliders next to the volume slider. One scales how hard a shot launches and the other scales gravity. Each shows its current value as text (for example `1.0x`), and the setting stays in place from hole to hole. The code is in `OptionsController`, `options.fxml`, and `PhysicsEngine` (`setPowerMultiplier` and `setGravityMultiplier` with their getters).
+
+We wanted to tune the feel of the ball during testing without editing constants and recompiling. The sliders turned out to work as a simple difficulty setting too.
+
+### 1.6 `LevelLoader` split into `LevelLoader` and `LevelView`
+
+The proposal listed one `LevelLoader` that reads a hole's data. Over time it also held session state, input handling and all the drawing. On 6 December 2026 the drawing code moved into a new class, `LevelView`.
+
+`LevelLoader` now extends `BaseController`. It loads the hole JSON with Gson, owns the session state and routes canvas mouse events. `LevelView` only draws. Its `render(...)` method receives everything it needs as arguments (terrain, obstacles, cup, ball, trajectory dots, strokes, score, power ratio, pause flag) and keeps no game state of its own. The model is in `swingarc.environment` and `swingarc.physics`, and none of it depends on JavaFX.
+
+The course requires a clear Model–View–Controller split. With the drawing in `LevelView`, the controller has no rendering code left in it.
 
 ## 2. Snapshots of output
 
@@ -143,45 +77,22 @@ made it.
 
 **Figure 2 — A hole in progress**
 
-The ball is being dragged. The HUD (hole, par, strokes, wind, score and the pause
-button), the dashed trajectory preview, the sand and water hazards, the cup with
-its flag, and the power gauge on the right are all visible.
+The ball is mid-drag. You can see the HUD (hole, par, strokes, wind, score and the pause button), the dashed trajectory preview, the sand and water hazards, the cup with its flag, and the power gauge at the bottom.
 
 ![Figure 2 — A hole in progress](docs_pipeline/screenshot_gameplay.png)
 
 ## 3. Git usage
 
-The repository is at <https://github.com/liamb2535004/SwingArc>. Its history runs
-from 15 September 2026 to 7 December 2026 and has about 160 commits.
+The repository is at <https://github.com/liamb2535004/SwingArc>. The history runs from 15 September 2026 to 7 December 2026 and has about 160 commits.
 
-* **Feature branches.** Work was done on topic branches such as `main-menu-ui`,
-  `level-select-ui`, `game-ui`, `options-ui`, `end-screen-ui`, `ui-sfx`,
-  `physics-engine`, `Level-Data-&-Obstacles`, `controller-organization`,
-  `player-saves`, `lombok-impl` and `obstacle-color-change`.
-* **Pull requests.** Branches were merged into `main` through GitHub pull
-  requests (numbered #1 to #23 in the history), which gave a teammate the chance
-  to review the change before it landed.
-* **Commit messages** describe the work done, for example "Created data manager
-  class and added lombok to dependencies" and "Made scorecard appear after each
-  hole finish".
-* **Contributions.** All three of us have commits in the repository, with the
-  split described in the README's Teamwork Summary.
+We worked on topic branches named after the feature, such as `main-menu-ui`, `level-select-ui`, `game-ui`, `options-ui`, `end-screen-ui`, `ui-sfx`, `physics-engine`, `Level-Data-&-Obstacles`, `controller-organization`, `player-saves`, `lombok-impl` and `obstacle-color-change`. Each branch went into `main` through a GitHub pull request, so a teammate could look at the change before it landed. There are more than 25 pull requests, numbered from #1 in the history.
+
+Commit messages say what changed, for example "Created data manager class and added lombok to dependencies" and "Made scorecard appear after each hole finish". All three of us have commits in the repository. The README's Teamwork Summary describes who did what.
 
 ## 4. Trello usage
 
-Our board is at <https://trello.com/b/vIRhXr9u/swingarc>. It has the lists
-**Backlog**, **To Do**, **In Progress** and **Done**. The proposal also planned a
-Testing list, but we tracked testing with a "Final Testing" card and its
-checklist instead. At submission time every task is in Done (11 cards).
+Our board is at <https://trello.com/b/vIRhXr9u/swingarc>. It has four lists: Backlog, To Do, In Progress and Done. The proposal also planned a Testing list, but we ended up tracking testing on a "Final Testing" card and its checklist. All 11 cards are in Done.
 
-Each card is a clearly named task, assigned to the team members who did it, and
-many have checklists that were completed (for example 5/5 on "Physics
-Engine/Collisions" and "Graphics and UI/UX", 3/3 on the build setup card, 2/2 on
-"Data storage" and 12/12 on "Final Testing"). The cards cover:
+Each card names one task and is assigned to the people who did it. Several have checklists that were fully ticked off: 5/5 on "Physics Engine/Collisions" and on "Graphics and UI/UX", 3/3 on the build setup card, 2/2 on "Data storage" and 12/12 on "Final Testing".
 
-* Setup: "Initialize GitHub repo", "Trello board organization" and "Pull current
-  remote code. Configure Java, JavaFX & Maven versions to match pom file".
-* Features: "Physics Engine/Collisions", "Hook up Physics engine to rendering",
-  "Graphics and UI/UX", "Map designs (9+)", "Data storage" and "Sound design".
-* Teamwork and quality: "Merge PR requests and solve conflicts" (all three of
-  us) and "Final Testing" (all three of us).
+Setup is covered by "Initialize GitHub repo", "Trello board organization" and "Pull current remote code. Configure Java, JavaFX & Maven versions to match pom file". The feature cards are "Physics Engine/Collisions", "Hook up Physics engine to rendering", "Graphics and UI/UX", "Map designs (9+)", "Data storage" and "Sound design". "Merge PR requests and solve conflicts" and "Final Testing" were shared by all three of us.

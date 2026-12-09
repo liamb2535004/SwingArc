@@ -17,15 +17,30 @@ The codebase is organized into modular packages to separate game state, renderin
 * `src/main/resources` — FXML layouts, CSS styling, and JSON hole definitions (`/levels/hole1.json` – `/levels/hole9.json`).
 
 ### How to Run
-1. **Install Prerequisites:** Ensure you have **JDK 17+** and **JavaFX** configured (or use your Maven/Gradle build configuration if present).
-2. **Clone the Repository:**
+1. **Install prerequisites:** a JDK (17 or newer) and Maven. JavaFX, Gson, Lombok and JUnit are downloaded by Maven.
+2. **Clone the repository:**
    ```bash
-   git clone <https://github.com/liamb2535004/SwingArc>
+   git clone https://github.com/liamb2535004/SwingArc
    cd SwingArc
    ```
-3. **Open & Build in Your IDE:** Open the project in your preferred Java IDE (such as IntelliJ IDEA, VS Code, or Eclipse) and ensure JavaFX modules (`javafx.controls`, `javafx.fxml`, `javafx.graphics`, etc.) and Gson are on the module/classpath as defined in `module-info.java`.
-4. **Launch the Game:** Run `swingarc.App` (with JavaFX VM arguments if required by your IDE run configuration).
-5. **Run Tests:** Run the JUnit test suite from your IDE or build tool to verify controller and gameplay logic.
+3. **Start the game:**
+   ```bash
+   mvn javafx:run
+   ```
+   You can also open the project in NetBeans or IntelliJ and run `swingarc.App`.
+4. **Run the tests:**
+   ```bash
+   mvn clean test
+   ```
+5. **Build the Javadoc:**
+   ```bash
+   mvn javadoc:javadoc
+   ```
+   The pages are written to `target/site/apidocs/index.html`.
+
+**Controls:** press and hold below the top bar, drag away from where you want the ball to go, and release to hit. Press `ESC` or click the pause button to pause.
+
+Full documentation (user's guide, design overview with class diagrams, challenges and lessons learned) is in `SwingArc_Project_Documentation.pdf`.
 
 ---
 

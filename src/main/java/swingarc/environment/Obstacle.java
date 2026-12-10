@@ -1,5 +1,8 @@
 package swingarc.environment;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,14 +12,22 @@ import java.util.List;
  *
  * @author Liam
  */
+@Setter
 public class Obstacle {
+    @Getter
     private String type;
     private List<Vector2D> vertices;
+    @Getter
     private double x;
+    @Getter
     private double y;
+    @Getter
     private double width;
+    @Getter
     private double height;
+    @Getter
     private double friction;
+    @Getter
     private double bounce;
 
     /**
@@ -62,24 +73,6 @@ public class Obstacle {
     }
 
     /**
-     * Returns the obstacle type identifier.
-     *
-     * @return obstacle type string
-     */
-    public String getType() {
-        return type;
-    }
-
-    /**
-     * Sets the obstacle type identifier.
-     *
-     * @param type obstacle type string
-     */
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    /**
      * Returns explicit polygon vertices if present, or synthesizes four corner
      * vertices from x, y, width, and height.
      *
@@ -99,123 +92,6 @@ public class Obstacle {
             return rect;
         }
         return vertices;
-    }
-
-    /**
-     * Sets the polygon vertices for this obstacle.
-     *
-     * @param vertices list of vertices in world coordinates
-     */
-    public void setVertices(List<Vector2D> vertices) {
-        this.vertices = vertices;
-    }
-
-    /**
-     * Returns the x-coordinate of the obstacle's bounding box origin.
-     *
-     * @return x-coordinate
-     */
-    public double getX() {
-        return x;
-    }
-
-    /**
-     * Sets the x-coordinate of the obstacle's bounding box origin.
-     *
-     * @param x x-coordinate
-     */
-    public void setX(double x) {
-        this.x = x;
-    }
-
-    /**
-     * Returns the y-coordinate of the obstacle's bounding box origin.
-     *
-     * @return y-coordinate
-     */
-    public double getY() {
-        return y;
-    }
-
-    /**
-     * Sets the y-coordinate of the obstacle's bounding box origin.
-     *
-     * @param y y-coordinate
-     */
-    public void setY(double y) {
-        this.y = y;
-    }
-
-    /**
-     * Returns the width of the rectangular obstacle.
-     *
-     * @return width value
-     */
-    public double getWidth() {
-        return width;
-    }
-
-    /**
-     * Sets the width of the rectangular obstacle.
-     *
-     * @param width width value
-     */
-    public void setWidth(double width) {
-        this.width = width;
-    }
-
-    /**
-     * Returns the height of the rectangular obstacle.
-     *
-     * @return height value
-     */
-    public double getHeight() {
-        return height;
-    }
-
-    /**
-     * Sets the height of the rectangular obstacle.
-     *
-     * @param height height value
-     */
-    public void setHeight(double height) {
-        this.height = height;
-    }
-
-    /**
-     * Returns the friction coefficient of this obstacle.
-     *
-     * @return friction value
-     */
-    public double getFriction() {
-        return friction;
-    }
-
-    /**
-     * Sets the friction coefficient of this obstacle.
-     *
-     * @param friction friction value
-     */
-    public void setFriction(double friction) {
-        this.friction = friction;
-    }
-
-    /**
-     * Returns the bounce coefficient of this obstacle.
-     *
-     * @return bounce value
-     */
-    public double getBounce() {
-        return bounce;
-    }
-
-    /**
-     * Sets the bounce coefficient of this obstacle.
-     *
-     * @param bounce bounce value
-     */
-    public void setBounce(double bounce) {
-        this.bounce = bounce;
     }
 
     /**

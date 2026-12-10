@@ -6,6 +6,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
+import lombok.Getter;
 import swingarc.environment.*;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * cup and flag, trajectory arc, ball, HUD, power gauge, and pause overlay
  * onto a JavaFX Canvas using a virtual 1920x1080 coordinate space.
  */
+@Getter
 public class LevelView {
 
     public static final double VIRTUAL_WIDTH = 1920.0;
@@ -35,20 +37,8 @@ public class LevelView {
 
     private final Canvas canvas;
 
-    /**
-     * Constructs a LevelView bound to the target Canvas.
-     *
-     * @param canvas the JavaFX canvas on which frames are drawn
-     */
     public LevelView(Canvas canvas) {
         this.canvas = canvas;
-    }
-
-    /**
-     * @return the underlying Canvas
-     */
-    public Canvas getCanvas() {
-        return canvas;
     }
 
     /**
